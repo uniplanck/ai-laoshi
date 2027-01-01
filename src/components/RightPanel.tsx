@@ -562,14 +562,14 @@ export function RightPanel({ inDrawer = false, onCloseDrawer }: RightPanelProps 
               <button
                 type="button"
                 className="btn-link"
-                data-mobile-back-coach
+                data-mobile-back-coach title="切换到导师带练"
                 onClick={() => {
                   writeView('coach');
                   setDrawer(null);
                   ensureTab('qa');
                 }}
               >
-                回到导师
+                切换视图
               </button>
             ) : (
               <button

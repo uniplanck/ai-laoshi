@@ -54,7 +54,7 @@ export function CoachPlan({
   onStart?: () => void;
   onClose?: () => void;
 }) {
-  const { ws, docs, activeNotebook, mutateWs, teach, qaPending, server } = useXunye();
+  const { ws, docs, activeNotebook, mutateWs, teach, followSection, qaPending, server } = useXunye();
   const guide = ws.guide;
   const packId = ws.study?.pack?.id;
   const notice=null;
@@ -175,6 +175,8 @@ export function CoachPlan({
     const targetNode = nextGuide.nodes.find((n) => n.id === at);
     if (targetNode && !lessonTurn({ ...ws, guide: nextGuide }, targetNode)) {
       void teach(nextGuide);
+    } else if(targetNode) {
+      followSection(targetNode);
     }
   };
 
@@ -203,10 +205,10 @@ export function CoachPlan({
           <button
             type="button"
             className="btn-link coach-bench-link"
-            data-coach-switch="bench"
+            data-coach-switch="bench" title="切换到复习工具"
             onClick={() => writeView('bench')}
           >
-            工作台
+            切换视图
           </button>
         </div>
         <h1 className="coach-title">{baseFinished ? '先学的都过完了' : '今天收工'}</h1>
@@ -265,7 +267,7 @@ export function CoachPlan({
             data-coach-to-bench
             onClick={() => writeView('bench')}
           >
-            去工作台翻笔记
+            去翻笔记
           </button>
         </div>
       </section>
@@ -307,13 +309,13 @@ export function CoachPlan({
         <button
           type="button"
           className="btn-link coach-bench-link"
-          data-coach-switch="bench"
+          data-coach-switch="bench" title="切换到复习工具"
           onClick={() => {
             if (onClose) onClose();
             else writeView('bench');
           }}
         >
-          {onClose ? '返回工作台' : '工作台'}
+          {onClose ? '返回' : '切换视图'}
         </button>
       </div>
 

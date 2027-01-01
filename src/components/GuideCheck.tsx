@@ -51,7 +51,8 @@ export function GuideCheck({turn,coach,onRecall,embeddedCheck}:{turn:QaTurn;coac
   const coachNextId = coachPlan ? nextStep(leaveStep(guide), Date.now()) : undefined;
   const redoPending = coachPlan && isRedoDue(node) && turn.drill?.result === 'shaky';
   const recallRedoDue = coachPlan && !turn.drill && isRecallRedoDue(node);
-  const drillInProgress = !!turn.drill && (redoPending || !turn.drill.shown || !turn.drill.result);
+  const passedBase=ws.learn?.log.some(e=>e.k==='try'&&e.n===node.id&&e.lv===0&&e.ok===1)
+  const drillInProgress = !!turn.drill && (redoPending || (!passedBase&&(!turn.drill.shown || !turn.drill.result)));
   const label=coachPlan ? (recallRedoDue && !onRecall ? '重读过了，下一步' : coachNextId ? '下一步' : '今天收工') : (next?'下一节：'+next.title:'完成这一节');
   const known=guide.nodes.filter(n=>n.mark==='shaky' && n.doneAt).length;
   const complete=!coachPlan && guide.nodes.every(n=>n.doneAt);

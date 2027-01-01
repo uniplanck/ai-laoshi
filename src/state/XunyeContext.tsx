@@ -427,9 +427,11 @@ export interface QaPending {
   streamText?: string;
 }
 
+import {packQuiz} from '../lib/packQuiz';
 import { recordGuideReview } from '../lib/guideReview';
 import { reviewMistakes } from '../lib/mistakes';
 export interface QuizSession {
+  fromPack?: boolean;
   resumeIndex?: number;
   given?: 'review'|'finish';
   stage?: 'setup' | 'taking';
@@ -5272,6 +5274,13 @@ export function XunyeProvider({ children }: { children: ReactNode }) {
       quizFallbackKeyRef.current = null;
       enterQuizIsolation();
     }
+    const ws=wsRef.current;
+    const pt=ws.study?.pack?.ptpack;
+    if(pt){
+      const questions=packQuiz(pt,ws,docsRef.current,chunksRef.current,notebookIdRef.current);
+      setQuiz({stage:'setup',fromPack:true,questions,answers:[],submitted:false});
+      return;
+    }
     const weakSegments = collectQuizWeakSegments(
       docsRef.current,
       chunksRef.current,
@@ -5305,8 +5314,17 @@ export function XunyeProvider({ children }: { children: ReactNode }) {
       answers:questions.map(initialQuizAnswer),submitted:false,generatedAt:Date.now()});
   };
 
+  const takePackQuiz = useCallback((questions:QuizQuestion[]) => {
+    if(!questions.length)return;
+    quizSubmitLockRef.current=null;
+    quizFallbackKeyRef.current=null;
+    setQuiz({stage:'taking',fromPack:true,idempotencyKey:uid('quizsub'),questions,
+      answers:questions.map(initialQuizAnswer),submitted:false,generatedAt:Date.now()});
+  },[]);
+
   const startQuiz = useCallback(
     (rawConfig: QuizConfig) => {
+      if(quizRef.current?.fromPack)return takePackQuiz(quizRef.current.questions);
       const { config, weakSegments, result } = runQuizGeneration(rawConfig);
       if (result.questions.length === 0) {
         const intercepted = result.pendingReview.length + result.blocked.length;
@@ -5346,7 +5364,7 @@ export function XunyeProvider({ children }: { children: ReactNode }) {
         generatedAt: result.generatedAt,
       });
     },
-    [runQuizGeneration, showToast],
+    [runQuizGeneration, showToast, takePackQuiz],
   );
 
   const closeQuiz = useCallback(() => {
@@ -5581,6 +5599,7 @@ export function XunyeProvider({ children }: { children: ReactNode }) {
   }, [showToast]);
 
   const retryQuiz = useCallback(() => {
+    if(quizRef.current?.fromPack)return takePackQuiz(quizRef.current.questions);
     const rawConfig = quizRef.current?.config ?? DEFAULT_QUIZ_CONFIG;
     const { config, weakSegments, result } = runQuizGeneration(
       rawConfig,
@@ -5606,7 +5625,7 @@ export function XunyeProvider({ children }: { children: ReactNode }) {
       generatedAt: result.generatedAt,
     });
     void config;
-  }, [runQuizGeneration, showToast]);
+  }, [runQuizGeneration, showToast, takePackQuiz]);
 
   // 数据集与可改数推演
   const dataset = useMemo<DatasetInfo | null>(() => {

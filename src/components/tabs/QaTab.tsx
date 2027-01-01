@@ -1,3 +1,4 @@
+import {CourseHome} from '../CourseHome';
 import {PrivacyLink} from '../Privacy';
 import {finalsSubject} from '../../lib/courseIds';
 import {ContextChips} from '../ContextChips';
@@ -323,7 +324,7 @@ function TurnEvidence({ turn }: { turn: QaTurn }) {
     ? turn.hits.filter(h=>cited.has(h.index)) : turn.hits;
   return (
     <details className="hit-more qa-hit-evidence" data-qa-hit-evidence="true" data-hit-more="true">
-      <summary className="t-meta">{noteEvidenceLabel(counted)}</summary>
+      <summary className="t-meta">{turn.guide?.fromPack && !counted.length ? '查看本节讲义' : noteEvidenceLabel(counted)}</summary>
       {turn.mode === 'live_ai' && turn.model && <p className="t-meta">回答来自 {turn.model}</p>}
       {turn.mode === 'live_ai' ? (
         <div className="qa-sources">
@@ -946,7 +947,7 @@ export function QaTab({ tabId, compact, coachDesk }: { tabId: string; compact?: 
   }
 
   const remaining = Math.min(server.sessionBudgetRemaining ?? Infinity, server.budgetRemaining ?? Infinity);
-  const serviceNote = !available ? '未连接生成服务，当前使用本地原文检索。'
+  const serviceNote = !available ? '没填 key 也能用全部带练功能。提问时只在本机查原文。'
     : remaining < 5 ? `今天还能问 AI ${Math.max(0, remaining)} 次` : null;
 
   const hasTurns = ws.qaTurns.length > 0;
@@ -1484,7 +1485,7 @@ export function QaTab({ tabId, compact, coachDesk }: { tabId: string; compact?: 
       <div className="qa-inputfoot t-meta">
         <button type="button" className="qa-scope-button" data-qa-scope={checkedDocs} aria-label={`依据 ${context.label}，点击选择`}
           data-tip={checkedDocs ? '选择提问时用到的资料' : '请选择资料后提问'} onClick={showSources}>
-          {inPortal ? `${checkedDocs} 份` : context.label}
+          {inPortal ? `${checkedDocs} 份资料` : context.label}
         </button>
       </div>
     );
@@ -1582,6 +1583,33 @@ export function QaTab({ tabId, compact, coachDesk }: { tabId: string; compact?: 
     );
   };
 
+  const mobileStep = coachDesk?.band === 'one';
+  const stepTools = coachStep && (!askOpen || portalAsk) && (
+    <div className="coach-step-tools" data-coach-step-tools>
+      <button type="button" className="btn-link" data-coach-source onClick={openStepSource}>
+        看原文
+      </button>
+      {coachDesk?.active && coachDesk.band === 'one' && (
+        <button type="button" className="btn-link" data-coach-notes onClick={coachDesk.openMobileNotes}>
+          笔记
+        </button>
+      )}
+      {!coachDesk?.askHost && (
+        <button
+          type="button"
+          className="btn-link"
+          data-coach-ask
+          onClick={() => {
+            setAskOpen(true);
+            requestAnimationFrame(() => taRef.current?.focus());
+          }}
+        >
+          问一句
+        </button>
+      )}
+    </div>
+  );
+
   return (
     <div className={stacked ? 'qa-layout qa-stack tab-scroll qa-scroll' : 'qa-layout'} data-practicing={practicing||undefined} data-clean-home={cleanHome||undefined} data-coach={coachAttr} data-ask-open={coachStep && askOpen && !portalAsk ? 'true' : undefined}
       ref={stacked ? scrollRef : undefined} onScroll={stacked ? onScroll : undefined}
@@ -1609,18 +1637,9 @@ export function QaTab({ tabId, compact, coachDesk }: { tabId: string; compact?: 
             <>
               <div className="qa-empty" data-welcome={exampleOnly ? 'import' : 'ask'}>
                 {!cleanHome && <span className="welcome-brand">艾老师</span>}
-                {cleanHome?<div className="course-intro">
-                  <p className="course-brand">艾老师</p>
-                  <h1>看懂了，一做就错？</h1>
-                  <p className="course-promise">合上书再做一遍，答错了会被追问：刚才是怎么想的？</p>
-                  <h2>{HOME_TITLE}</h2>
-                </div>:<h1 className="t-title qa-empty-title">
+                {cleanHome?<CourseHome/>:<h1 className="t-title qa-empty-title">
                   {exampleOnly ? (viewport.width <= 600 ? '导入讲义或笔记' : '把讲义或笔记拖进来') : '对照资料，问一个问题'}
                 </h1>}
-                {cleanHome && <>
-                  <PackList home grid onList={setHasCourses}/>
-                  <footer className="t-meta">学习记录保存在本机。<PrivacyLink/></footer>
-                </>}
                 {!cleanHome&&<p className="t-body qa-empty-desc">
                   {cleanHome&&hasCourses?(viewport.width <= 600 ? '没有你的课？导入讲义或笔记' : '没有你的课？把讲义或笔记拖进来'):exampleOnly
                     ? '支持 PDF、DOCX、PPTX、MD、TXT 和 CSV。'
@@ -1662,37 +1681,14 @@ export function QaTab({ tabId, compact, coachDesk }: { tabId: string; compact?: 
               {centerTurns.map(renderTurnCard)}
 
               {!pendingInPortal && renderPendingCard()}
-              {coachStep && (!askOpen || portalAsk) && (
-                <div className="coach-step-tools" data-coach-step-tools>
-                  <button type="button" className="btn-link" data-coach-source onClick={openStepSource}>
-                    看原文
-                  </button>
-                  {coachDesk?.active && coachDesk.band === 'one' && (
-                    <button type="button" className="btn-link" data-coach-notes onClick={coachDesk.openMobileNotes}>
-                      笔记
-                    </button>
-                  )}
-                  {!coachDesk?.askHost && (
-                    <button
-                      type="button"
-                      className="btn-link"
-                      data-coach-ask
-                      onClick={() => {
-                        setAskOpen(true);
-                        requestAnimationFrame(() => taRef.current?.focus());
-                      }}
-                    >
-                      问一句
-                    </button>
-                  )}
-                </div>
-              )}
+              {!mobileStep && stepTools}
             </div>
           )}
           </>}
         </div>
       </div>
 
+      {mobileStep && stepTools}
       {!portalAsk && showInputBar && renderInputBar(false)}
 
       {portalAsk && coachDesk?.askHost && createPortal(
@@ -1711,7 +1707,7 @@ export function QaTab({ tabId, compact, coachDesk }: { tabId: string; compact?: 
               </p>}
             {asideTurns.length === 0 && !(pendingInPortal && qaPending) ? (
               <p className="coach-ask-empty t-meta" data-coach-ask-empty>
-                针对这一步随时追问，AI 会带着当前题干与步骤来答。
+                {available?'针对这一步随时追问，AI 会带着当前题干与步骤来答。':'输入一个概念或问题，看看讲义里怎么说。'}
               </p>
             ) : (
               <div className="coach-ask-turns">

@@ -59,12 +59,19 @@ export function hasFirstLookWidget(_packId?:string,_nodeId?:string,_card?:boolea
 export function coachScreensFor({
   hasCard,
   hasWidget,
+  hasPitfalls=true,
   redoDue = false,
 }: {
   hasCard: boolean;
   hasWidget: boolean;
+  hasPitfalls?:boolean;
   redoDue?: boolean;
 }): readonly CoachScreen[] {
+  if(!hasPitfalls){
+    const withCard=hasCard&&!redoDue
+    return [EXAMPLE_SCREENS[0],{...EXAMPLE_SCREENS[1],primaryLabel:withCard?'收成一张卡':'换我做一道'},
+      ...(withCard?[CARD_AFTER_SCREEN]:[])]
+  }
   if (!hasCard || redoDue) return EXAMPLE_SCREENS;
   return hasWidget ? WIDGET_FIRST_SCREENS : EXAMPLE_CARD_SCREENS;
 }

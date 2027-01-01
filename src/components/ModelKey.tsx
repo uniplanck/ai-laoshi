@@ -46,7 +46,7 @@ export function ModelKey(){
           {Object.entries(providers).map(([id,p])=><option key={id} value={id}>{p.host}</option>)}
         </select></label>
         <label>模型名称<input className="input" data-model-name required value={name} onChange={e=>rename(e.target.value)} maxLength={80}/></label>
-        <label>模型 key<input className="input" data-model-secret type="password" autoComplete="off" spellCheck={false} minLength={4} required maxLength={512}/></label>
+        <label>模型 key<input className="input" data-model-secret placeholder="在此粘贴模型 key" type="password" autoComplete="off" spellCheck={false} minLength={4} required maxLength={512}/></label>
         {error&&<p role="alert">{error}</p>}
         <footer className="guide-actions">
           <button className="btn" type="button" onClick={close}>取消</button>

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {validatePack} from '../../src/lib/ptpack.ts'
 import {mistakeStats,matchedTrap} from '../../src/lib/mistakeStats.ts'
-import {identifiedMistake,attachReflection,followUpRequest,guidedFollowUp} from '../../src/lib/reflect.ts'
+import {reflectionFor,identifiedMistake,attachReflection,followUpRequest,guidedFollowUp} from '../../src/lib/reflect.ts'
 import {readLearn,nodeView} from '../../src/lib/learn.ts'
 const pt=validatePack(JSON.parse(fs.readFileSync('packs/prob-ch01-events-probability.ptpack.json')))
 const q=pt.items.find(q=>q.id==='sec-1-1-m0')
@@ -11,7 +11,7 @@ const event={id:'test-1',t:1000,k:'try',n:q.section,q:'first',itemId:q.id,mode:'
   packTrap:matchedTrap(pt,q.id,'0.12|0.01')}
 const value='我用 0.84 减了 0.72'
 const learn={v:1,log:[event]}
-test('按题号和错因表关联，不命中、已答对、无对应记录时不生成追问',()=>{
+test('按题号和错因表关联，不命中、已答对、无对应记录时不归因',()=>{
   for(const [i,t] of q.traps.entries()){
     const hit=identifiedMistake(pt,{...event,packTrap:i})
     assert.equal(hit.mistake.wrong_idea,t.wrong_idea)
@@ -51,4 +51,17 @@ test('按原事件号保存的本机记录能合并新自述，不会在刷新�
     assert.equal(merged.log[0].reflection,value)
     assert.equal(merged.log[0].ok,0)
   }
+})
+
+test('非预设错误可以反思并导出，错因留空，答对和外来题不追问',()=>{
+  const unknown={...event,packTrap:undefined}
+  const result=reflectionFor(pt,unknown)
+  assert.equal(result.number,null)
+  assert.equal(result.mistake.wrong_idea,'')
+  assert.ok(result.mistake.ask && result.mistake.mastered_when)
+  for(const extra of [{ok:1},{n:'other'},{itemId:'other'}])
+    assert.equal(reflectionFor(pt,{...unknown,...extra}),undefined)
+  const revised=attachReflection({v:1,log:[unknown]},pt,unknown.id,value)
+  const [attempt]=mistakeStats(pt,revised).questions[0].attempts
+  assert.deepEqual(attempt,{correct:false,elapsedMs:null,trap:null,misconception:null,reflection:value})
 })

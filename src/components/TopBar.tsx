@@ -4,6 +4,7 @@ import { openSettings } from '../lib/settings';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDismiss } from '../lib/useDismiss';
 import { useXunye } from '../state/XunyeContext';
+import {visibleCourses} from '../lib/packs';
 import { NotebookSwitcher } from './NotebookSwitcher';
 import {
   BrandMark,
@@ -11,15 +12,23 @@ import {
   IconSearch,
 } from './Icons';
 
-export function TopBar({ coach, tabs, onTabMenu, onHelp,landing }: { landing?:boolean; coach?: boolean; onHelp: () => void; tabs: (node: HTMLDivElement | null) => void; onTabMenu: () => void }) {
+export function TopBar({ onHome,coach, tabs, onTabMenu, onHelp,landing }: { onHome:()=>void;landing?:boolean; coach?: boolean; onHelp: () => void; tabs: (node: HTMLDivElement | null) => void; onTabMenu: () => void }) {
   const {
     viewport,
     server,
     refreshServerStatus,
     setPaletteOpen,
     setDrawer,
-    ws, restoreTab, ensureTab, showToast,
+    ws, notebooks, restoreTab, ensureTab, showToast,
   } = useXunye();
+  const showSwitcher = !landing && viewport.width > 600 && notebooks.length > 1;
+  const [multipleCourses,setMultipleCourses] = useState(false);
+  useEffect(()=>{
+    if(!showSwitcher)return;
+    let live=true;
+    visibleCourses().then(list=>{if(live)setMultipleCourses(list.length>1)},()=>{if(live)setMultipleCourses(false)});
+    return ()=>{live=false};
+  },[showSwitcher]);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -28,16 +37,16 @@ export function TopBar({ coach, tabs, onTabMenu, onHelp,landing }: { landing?:bo
 
   return (
     <header className="topbar">
-      {landing&&viewport.width<=600?<span className="brand" aria-label="艾老师"><BrandMark size={26} className="brand-mark"/></span>:<button
+      {landing?<span className="brand" aria-label="艾老师"><BrandMark size={26} className="brand-mark"/></span>:<button
         type="button"
         className="brand focus-inset"
-        onClick={() => { setDrawer(null); ensureTab('qa'); }}
-        aria-label="艾老师 · 回到问答" data-tip="回到问答"
+        onClick={onHome}
+        aria-label="艾老师 · 回首页选课" data-tip="回首页选课"
       >
         <BrandMark size={26} className="brand-mark" />
       </button>}
 
-      {!landing && viewport.width > 600 && <NotebookSwitcher />}
+      {showSwitcher && multipleCourses && <NotebookSwitcher />}
 
       {!coach && viewport.width >= 870 && <div className="top-tabs" ref={tabs} />}
       <div className="top-tools">

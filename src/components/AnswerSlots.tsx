@@ -44,7 +44,7 @@ function AnswerField({label, value, update, disabled, mark, feedback, text}: {
   return <div style={{minWidth:0,gridColumn:text && /税款|转出借方|结转贷方/.test(label)?'1/-1':undefined}}>
     <label htmlFor={id} style={{display:'block',marginBottom:4}}><MathText text={label}/></label>
     <div style={{display:'flex',gap:6}}>
-      <input ref={input} id={id} style={{...control,flex:'1 1 0',width:0,padding:'0 10px'}} type="text" inputMode={text?'text':'decimal'}
+      <input ref={input} id={id} placeholder={text?'填写答案':'分数、小数或百分数'} style={{...control,flex:'1 1 0',width:0,padding:'0 10px'}} type="text" inputMode={text?'text':'decimal'}
         value={value} disabled={disabled} autoComplete="off" spellCheck={false} aria-invalid={invalid(mark)}
         aria-describedby={feedback ? id+'-hint' : undefined} onChange={e=>update(e.target.value)} />
       {text ? label.includes('科目') && <button type="button" disabled={disabled}

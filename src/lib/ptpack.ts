@@ -1,3 +1,4 @@
+import {cleanLessonText} from './lessonText.ts';
 import {revisionIdForText} from './sourceAnchor.ts';
 import {numberValue} from './numeric.ts';
 import type {Drill} from './drill.ts';
@@ -19,7 +20,7 @@ function quoteInSection(sec:Section,quote:string,text:string){
   const refs=references(quote)
   return refs.length?refs.every(id=>sec.blocks.some(b=>b.id===id)):eq(text).includes(eq(quote))
 }
-function findQuote(sec:Section,quote:string){
+export function findQuote(sec:Section,quote:string){
   const block=sec.blocks.find(b=>b.id===references(quote)[0])
   return block?blockText(block).slice(0,1600):quote
 }
@@ -176,7 +177,9 @@ export function validatePack(input:unknown):PTPack {
     const text=raw.join('\n');
     const c=x.coach[s.id] as Coach;
     fields(c,'say misconceptions pass_criteria must_know prereq review_days','coach.'+s.id);
-    requireThat(string(c.say)&&list(c.misconceptions)&&typeof c.must_know==='boolean'&&Array.isArray(c.prereq)&&c.prereq.every(id=>ids.includes(id))&&list(c.review_days)&&c.review_days.every(n=>Number.isInteger(n)&&n>0),'导师字段不完整');
+    requireThat(string(c.say)&&Array.isArray(c.misconceptions)&&typeof c.must_know==='boolean'&&Array.isArray(c.prereq)&&c.prereq.every(id=>ids.includes(id))&&list(c.review_days)&&c.review_days.every(n=>Number.isInteger(n)&&n>0),'导师字段不完整');
+    c.say=cleanLessonText(c.say).trim()
+    requireThat(string(c.say),'导师讲稿缺正文')
     fields(c.pass_criteria,'closed_book no_hint transfer','pass_criteria');
     requireThat(c.pass_criteria.closed_book===true&&c.pass_criteria.no_hint===true&&c.pass_criteria.transfer===true,'通过标准不可放宽');
     for(const e of c.misconceptions){
@@ -235,7 +238,7 @@ function board(lead:string,steps:string[],answer:string){
   return [lead,...rows.slice(0,7).map((text,i)=>'### 第 '+(i+1)+' 步：'+text),'答案：'+answer].filter(Boolean).join('\n')
 }
 export function solution(q:Problem){
-  return board('',q.solution.map(s=>s.step+'　'+s.why),q.answers.join('，')||q.rubric.join('；'))
+  return board('',q.solution.map(s=>cleanLessonText(s.step+'　'+s.why)),q.answers.join('，')||q.rubric.join('；'))
 }
 export function drillFor(p:PTPack,q:Problem):Drill{
   const ex=p.lecture.sections.find(s=>s.id===q.section)!.blocks.find(b=>b.type==='example')!;

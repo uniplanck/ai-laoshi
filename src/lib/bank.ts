@@ -1,3 +1,4 @@
+import {cleanLessonText} from './lessonText.ts';
 import type {Drill} from './drill.ts';
 import type {LessonCard} from './lessonCards.ts';
 import type {Item,Trap} from './variantTools.ts';
@@ -30,8 +31,18 @@ export function cardFor(pack:string|undefined,node:string,stem?:string,pt?:PTPac
   const q=pt?.items.find(x=>x.section===node&&x.stem===stem)
   if(!pt||pt.meta.id!==pack||!q)return
   const c=pt.coach[node]
-  return {say:c.say,core:{rule:c.misconceptions[0].mastered_when},src:q.source_quote,
-    steps:[q.hint],hint:{known:[{quote:q.source_quote,as:'讲义依据'}],frame:q.hint,nudge:'先写出条件，再列式。'}}
+  const blocks=pt.lecture.sections.find(s=>s.id===node)?.blocks??[]
+  const key=blocks.find(b=>b.type==='key_point')?.text
+  const formulas=blocks.filter(b=>b.type==='formula')
+  const rule=formulas.map(f=>f.name).join('、')
+  const idea=key||cleanLessonText(c.say).split('。')[0]
+  const steps=formulas.flatMap(b=>b.meaning?[cleanLessonText(b.meaning)]:[]).slice(0,2)
+  const known=cleanLessonText(q.stem).split(/[。？]/)[0]
+  const selected=formulas.filter(f=>q.source_quote.includes('['+f.id+']'))
+  const formula=selected.flatMap(f=>f.equations.map((e:{latex:string})=>'$$'+e.latex+'$$')).join('\n')||q.hint
+  return {say:idea,core:{rule:rule||'先核对条件，再说明为什么能用这个方法。'},src:cleanLessonText(q.source_quote),
+    steps:steps.length?steps:['明确已知条件与目标量。','检查公式的适用条件。'],
+    hint:{known:[{quote:known,as:'先标出每个量代表的事件'}],frame:formula,nudge:'先说清每个数的含义，再代入。'}}
 }
 export function verifiedLevel(pack:string|undefined,node:string,d:Drill,pt?:PTPack){return match(pt,pack,node,d)?.level}
 export function itemsFor(pack:string|undefined,node:string,d:Drill,pt?:PTPack):Item[]{

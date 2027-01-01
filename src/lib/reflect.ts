@@ -23,10 +23,25 @@ export function identifiedMistake(pt:PTPack|undefined,event:TryEvent|undefined){
   return {mistake:coach.misconceptions[index],number:index+1}
 }
 
+// Unknown answers still get a prompt, but must not acquire a diagnosis.
+export function reflectionFor(pt:PTPack|undefined,event:TryEvent|undefined){
+  if(!pt||event?.ok!==0||event.mode!=='num')return
+  const item=pt.items.find(q=>q.id===event.itemId&&q.section===event.n)
+  if(!item)return
+  const known=identifiedMistake(pt,event)
+  if(known)return known
+  const calculation=item.kind==='numeric'||item.kind==='multi'
+  return {number:null,mistake:{
+    ask:calculation?'算这一步时，你用了哪个数？':'你是根据题干里的哪句话判断的？',
+    mastered_when:calculation?'能说清已知量和所用公式，不看提示也能独立算对一道变式。':'能说出判断依据，并在换一道题后独立答对。',
+    wrong_idea:'',detect:'',evidence:'pending' as const
+  }}
+}
+
 export function attachReflection(learn:Learn|undefined,pt:PTPack|undefined,attemptId:string,text:string){
   if(!learn||!isSafeReflection(text))return learn
   const attempt=learn.log.find((e):e is TryEvent=>e.k==='try'&&e.id===attemptId)
-  if(!attempt||attempt.reflection||!identifiedMistake(pt,attempt))return learn
+  if(!attempt||attempt.reflection||!reflectionFor(pt,attempt))return learn
   return {...learn,log:learn.log.map(e=>e===attempt?{...e,reflection:text}:e)}
 }
 

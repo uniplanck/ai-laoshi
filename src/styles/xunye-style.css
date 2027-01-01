@@ -21,3 +21,37 @@
 .course-intro h1 { margin:0; font-size:28px; font-weight:600; line-height:1.35; }
 .course-intro .course-promise { margin:12px auto 0; font-size:16px; line-height:1.65; color:var(--ink-2); text-wrap:balance; }
 .course-intro h2 { margin:28px 0 0; font-size:17px; line-height:1.5; font-weight:600; }
+
+.catalog-return {grid-column:1/-1; min-width:0; min-height:0; overflow:auto}
+.catalog-return .qa-wrap {margin-inline:auto}
+.common-errors h3 {font-size:17px;margin:12px 0 8px;font-weight:600}
+.common-errors div+div {border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.common-errors p {margin:4px 0;line-height:1.65;overflow-wrap:anywhere}
+.common-errors div p+p {color:var(--ink-2)}
+.ink-paper .ink-hint {left:12px;right:12px;line-height:1.5;overflow-wrap:anywhere;color:var(--ink-2)}
+
+[data-coach] .coach-bar-step {
+  border:1px solid var(--line-strong); border-radius:var(--r-sm); padding-inline:10px;
+  background:var(--surface); margin-block:4px;
+}
+.coach-ask-head [data-coach-ask-close] {flex:none;white-space:nowrap}
+.coach-chapter-label {display:inline-flex;align-items:center;gap:4px;flex:none;color:var(--accent);font-size:13px}
+[data-coach] .qa-scroll + .coach-step-tools,
+[data-coach].qa-stack > .coach-step-tools {
+  flex:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; margin:0;
+  padding:0 0 env(safe-area-inset-bottom); background:var(--surface);
+}
+[data-coach].qa-stack > .coach-step-tools {position:sticky;bottom:0;z-index:9}
+[data-coach] > .coach-step-tools button {color:var(--accent);text-align:center}
+@media (max-width:600px){
+  [data-coach] .coach-bar {gap:6px;padding-inline:6px}
+  [data-coach] .coach-bar-step {gap:6px;padding-inline:6px;flex:1;justify-content:space-between}
+}
+.public-dialog .input[data-model-secret] {background:var(--surface);border:1px solid var(--line-strong);color:var(--ink)}
+.settings[open] {grid-template-rows:minmax(0,1fr)}
+.settings[open] > section {min-width:0;padding-right:56px}
+.settings[open] [data-stats-text] {display:block;max-width:100%;width:100%;margin-bottom:12px}
+.settings[open] [data-stats-copy] {scroll-margin:16px}
+.settings[open] a {color:var(--accent);text-decoration:underline}
+
+.coach-right .qa-service[data-qa-service="offline"] > span {white-space:normal;overflow:visible}

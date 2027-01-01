@@ -718,6 +718,7 @@ export default function InkPad({ value, dark, onChange, notify, draftTarget, ste
     }
 
     if (pen) {
+      if(penContact&&!penOnly)setPenOnly(true,true);
       stopMotion();
       scrollGesture.current = null;
       for (const tid of activeTouches.current.keys()) ignoredTouches.current.add(tid);
@@ -997,7 +998,7 @@ export default function InkPad({ value, dark, onChange, notify, draftTarget, ste
           left: box.left / 7.2 + '%', top: box.top * 100 / displayHeight + '%',
           width: (box.right - box.left) / 7.2 + '%', height: (box.bottom - box.top) * 100 / displayHeight + '%',
         }} />}
-        {!present.strokes.length && <span className="ink-hint">在这里写下演算过程 · 写不出来，点一下「仅笔尖」</span>}
+        {!present.strokes.length && <span className="ink-hint">{penOnly?'仅笔尖模式，点上方开关可用手指写':'用鼠标、手指或笔直接写，双指缩放'}</span>}
       </div>
     </div>
     {rangeOpen && present.h > 960 && <div className="ink-range" role="group" aria-label="AI 核对范围" data-ink-range-bar>

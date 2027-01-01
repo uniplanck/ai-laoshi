@@ -63,7 +63,7 @@ export function Reflection({event,mistake,next,disabled}:Props){
       <h3>什么时候算真懂</h3>
       <p data-mastery-standard><MathText text={mistake.mastered_when}/></p>
       {next&&<button type="button" className="btn btn-primary" data-verify-variant disabled={disabled} onClick={next}>换一道验证</button>}
-      {server.connected&&<div className="drill-help">
+      {server.connected&&mistake.wrong_idea&&<div className="drill-help">
         {prompt?<p data-followup><MathText text={prompt}/></p>:busy?
           <button className="btn-link" onClick={()=>{task.current?.abort();wait(false)}}>停止追问</button>:
           <><button className="btn-link" type="button" data-reflect-ai disabled={disabled} onClick={askAgain}>让模型再问一句</button>

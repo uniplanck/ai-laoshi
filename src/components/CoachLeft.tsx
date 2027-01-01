@@ -27,7 +27,6 @@ const EMPTY_SNAP: NotesPositionSnapshot = {
 export interface CoachLeftProps {
   tab: CoachLeftTab;
   onTabChange: (tab: CoachLeftTab) => void;
-  onBackToNotes: () => void;
   onCollapse?: () => void;
   inDrawer?: boolean;
   onCloseDrawer?: () => void;
@@ -36,12 +35,11 @@ export interface CoachLeftProps {
 export function CoachLeft({
   tab,
   onTabChange,
-  onBackToNotes,
   onCollapse,
   inDrawer = false,
   onCloseDrawer,
 }: CoachLeftProps) {
-  const { ws, createNote, activeNotebookId, leftView, followSection, showToast } = useXunye();
+  const { ws, createNote, activeNotebookId, leftView, followSection } = useXunye();
   const notesBoxRef = useRef<HTMLDivElement>(null);
   const notesTabBtnRef = useRef<HTMLButtonElement>(null);
   const sourceTabBtnRef = useRef<HTMLButtonElement>(null);
@@ -73,7 +71,7 @@ export function CoachLeft({
     };
   }, [tab]);
 
-  // 持续记录笔记区的滚动位置与编辑光标，确保外部点击引用角标切到原文后再点「回到笔记」时位置丝毫不丢
+  // 持续记录笔记区的滚动位置与编辑光标，确保外部点击引用角标切到原文后再点「笔记」时位置丝毫不丢
   const captureNotesSnapshot = () => {
     const box = notesBoxRef.current;
     if (!box || box.hidden) return;
@@ -259,16 +257,7 @@ export function CoachLeft({
         </div>
 
         <div className="coach-left-actions">
-          {tab === 'source' ? (
-            <button
-              type="button"
-              className="btn-link coach-back-notes"
-              data-coach-back-notes
-              onClick={onBackToNotes}
-            >
-              回到笔记
-            </button>
-          ) : (
+          {tab === 'notes' && (
             <button
               type="button"
               className="icon-btn coach-new-note-btn"
@@ -321,14 +310,6 @@ export function CoachLeft({
         {ws.notes.length === 0 ? (
           <div className="coach-notes-empty" data-coach-notes-empty>
             <p>划一句讲解，它会落在这里。</p>
-            <button
-              type="button"
-              className="btn-link notes-pdf-empty-btn"
-              data-notes-export-pdf
-              onClick={() => showToast('这本还没有写下文字笔记或手写页，记一笔就能导出整本 PDF')}
-            >
-              导出整本 PDF
-            </button>
           </div>
         ) : (
           <NotesTab

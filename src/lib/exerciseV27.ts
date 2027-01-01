@@ -36,9 +36,10 @@ export function exerciseResult(item:Exercise,input:string){
   return gradeSlots(raw,item.spec,gradeVariantNumber);
 }
 
+export const MAX_TRIES=3;
 export function recordExercise(state:DrillProgress,input:string,pass:boolean):DrillProgress {
-  const tries=[...state.tries,input].slice(-3);
-  const reveal=pass||tries.length>=(state.first?2:3);
+  const tries=[...state.tries,input].slice(-MAX_TRIES);
+  const reveal=pass||tries.length>=MAX_TRIES;
   return {...state,tries,open:true,input:pass?'':input,
     ...(reveal?{shown:true,result:pass?'passed':'shaky'}:{})};
 }

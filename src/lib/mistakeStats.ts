@@ -26,14 +26,14 @@ export function matchedTrap(pt:PTPack|undefined,itemId:string|undefined,raw:stri
 export function mistakeStats(pt:PTPack,learn?:Learn){
   return {format:'ai-laoshi-stats',version:1,packId:publicId(pt.meta.id),packVersion:pt.meta.version,
     questions:pt.items.map(q=>({
-      itemId:publicId(q.id),
+      itemId:publicId(q.id),sectionTitle:pt.lecture.sections.find(section=>section.id===q.section)?.title,
       attempts:(learn?.log??[]).flatMap(e=>{
         if(e.k!=='try'||e.itemId!==q.id||e.n!==q.section||e.mode!=='num'||(e.ok!==0&&e.ok!==1))return []
         const index=e.ok===1?-1:e.packTrap??trapIndex(q,e.raw)
         const trap=q.traps[index]
         const misconception=trap?pt.coach[q.section].misconceptions.findIndex(m=>m.wrong_idea===trap.wrong_idea):-1
-        return [{correct:e.ok===1,...(misconception>=0&&isSafeReflection(e.reflection)?{reflection:e.reflection}:{}),elapsedMs:typeof e.ms==='number'&&Number.isSafeInteger(e.ms)&&e.ms>=0&&e.ms<=86400000?e.ms:null,
+        return [{correct:e.ok===1,...(e.ok===0&&isSafeReflection(e.reflection)?{reflection:e.reflection}:{}),elapsedMs:typeof e.ms==='number'&&Number.isSafeInteger(e.ms)&&e.ms>=0&&e.ms<=86400000?e.ms:null,
           trap:trap?index+1:null,misconception:misconception>=0?misconception+1:null}]
       }),
-    }))}
+    })).filter(row=>row.attempts.length>0)}
 }

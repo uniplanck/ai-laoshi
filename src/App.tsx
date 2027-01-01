@@ -1,3 +1,4 @@
+import {CourseHome} from './components/CourseHome';
 import {OrganizeDialog} from './components/OrganizeDialog';
 import {SelectionBar} from './components/SelectionBar';
 import { useContextActions } from './components/ContextChips';
@@ -212,6 +213,7 @@ function Shell() {
     activeNotebookId,
   } = ctx;
 
+  const [catalog,setCatalog]=useState(false);
   const [help, setHelp] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
   const tourOpenRef = useRef(false);
@@ -233,8 +235,8 @@ function Shell() {
   const view = useSyncExternalStore(subscribeView, readView);
   const sideTab = beside;
   // 空本或导师态只改变当前布局，不持久化折叠偏好。切换工作台或导入后自动恢复原栏宽与面板状态。
-  const landing = currentKind==='qa' && !reading && !sideTab && blankHome(ws,ctx.docs);
-  const coachMode = currentKind==='qa' && !sideTab && (
+  const landing = catalog||currentKind==='qa' && !reading && !sideTab && blankHome(ws,ctx.docs);
+  const coachMode = !catalog&&currentKind==='qa' && !sideTab && (
     (view === 'coach' && blankHome(ws, ctx.docs)) ||
     coachOn(view, ws.guide, ws.qaTurns.length > 0)
   );
@@ -288,11 +290,6 @@ function Shell() {
       setCoachLeftTab('notes');
     }
   }, [coachDeskActive, deskLayout.band, leftView.mode, leftView.followStart, leftView.nonce, leftFromCitation]);
-
-  const handleBackToNotes = useCallback(() => {
-    setLeftFromCitation(false);
-    setCoachLeftTab('notes');
-  }, []);
 
   useEffect(() => {
     let timer = 0;
@@ -376,7 +373,7 @@ function Shell() {
       }
       setDrawer(null);
       if (coachMode) {
-        ctx.showToast('在工作台的笔记里', {
+        ctx.showToast('已放入笔记', {
           label: '去看',
           kind: 'action',
           onClick: () => {
@@ -723,7 +720,7 @@ function Shell() {
         data-quiz-hidden={quizOpen ? 'true' : undefined}
         aria-hidden={quizOpen ? 'true' : undefined}
       >
-      <TopBar landing={landing} coach={coachMode} onHelp={() => setHelp(true)} tabs={setTabHost} onTabMenu={() => setTabRequest(n => n + 1)} />
+      <TopBar onHome={()=>{setDrawer(null);setSplit(null);ensureTab('qa');setCatalog(true)}} landing={landing} coach={coachMode} onHelp={() => setHelp(true)} tabs={setTabHost} onTabMenu={() => setTabRequest(n => n + 1)} />
       <Tip />
       <SelectionBar key={'SelectionBar-'+activeNotebookId} coachStep={coachStep} hasLeftPane={showCoachLeft}/>
       <main
@@ -738,6 +735,9 @@ function Shell() {
           } as CSSProperties
         }
       >
+        {catalog?<div data-clean-home className="catalog-return">
+          <div className="qa-wrap"><div className="qa-empty"><CourseHome opened={()=>setCatalog(false)}/></div></div>
+        </div>:<>
         {coachDeskWide && deskLayout.showLeftRail && (
           <button
             type="button"
@@ -770,7 +770,6 @@ function Shell() {
                   setLeftFromCitation(false);
                   setCoachLeftTab(next);
                 }}
-                onBackToNotes={handleBackToNotes}
                 inDrawer={tabletCoachDrawer}
                 onCloseDrawer={() => setDrawer(null)}
                 onCollapse={() => toggleCoachSide('left')}
@@ -808,17 +807,17 @@ function Shell() {
           closeBeside={closeBeside} dropping={dropping} key={`center-${activeNotebookId}`} />
 
         {showCoachRight && (
-          <aside className="panel right-panel coach-right" data-coach-right data-coach-ask-panel aria-label="随时问 AI">
+          <aside className="panel right-panel coach-right" data-coach-right data-coach-ask-panel aria-label="问一句">
             <header className="panel-head coach-pane-head">
-              <h2 className="t-panel">随时问 AI</h2>
+              <h2 className="t-panel">问一句</h2>
               <button
                 type="button"
                 className="panel-toggle coach-pane-toggle"
                 data-coach-desk-toggle="right"
-                aria-label="收起随时问 AI"
+                aria-label="收起问一句"
                 aria-expanded={true}
                 aria-keyshortcuts="Alt+3"
-                data-tip="收起随时问 AI（Alt+3）"
+                data-tip="收起问一句（Alt+3）"
                 onClick={() => toggleCoachSide('right')}
               >
                 <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -835,10 +834,10 @@ function Shell() {
             className="panel-toggle panel-rail coach-desk-rail"
             data-coach-rail="right"
             data-coach-desk-toggle="right"
-            aria-label="展开随时问 AI"
+            aria-label="展开问一句"
             aria-expanded={false}
             aria-keyshortcuts="Alt+3"
-            data-tip="展开随时问 AI（Alt+3）"
+            data-tip="展开问一句（Alt+3）"
             onClick={() => toggleCoachSide('right')}
           >
             <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -872,6 +871,7 @@ function Shell() {
             <RightPanel key={`right-${activeNotebookId}`} />
           </>
         )}
+        </>}
       </main>
 
       {mode !== 'three' && drawer && !tabletCoachDrawer && !(mode === 'two' && drawer === 'left') && (
@@ -898,7 +898,6 @@ function Shell() {
                     setLeftFromCitation(false);
                     setCoachLeftTab(next);
                   }}
-                  onBackToNotes={handleBackToNotes}
                   inDrawer
                   onCloseDrawer={() => setDrawer(null)}
                 />
@@ -920,7 +919,7 @@ function Shell() {
         </div>
       )}
 
-      {phone && !coachMode && (
+      {phone && !coachMode && !landing && (
         <nav className="mobile-tabs" aria-label="学习导航">
           <button type="button" data-panel="left" aria-label="打开资料面板"
             aria-current={drawer === 'left' ? 'page' : undefined} aria-keyshortcuts="Alt+1"
