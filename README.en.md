@@ -4,6 +4,8 @@
 
 Distill a course into a tutor. Lecture notes on the left, guided practice in the middle, optional AI Q&A on the right.
 
+![Teacher Ai 15-second demo: it asks how you reasoned before showing the answer](docs/assets/demo-15s.gif)
+
 <p align="center">
   <a href="https://ynugyz.github.io/ai-laoshi/">
     <img src="https://img.shields.io/badge/Try%20It%20Now-Open%20in%20Browser-2B62D0?style=for-the-badge" alt="Try It Now - Open in Browser" height="44" />
@@ -22,9 +24,9 @@ This repository open-sources the classroom: the web app and the course-pack vali
 
 ## Honest Boundaries
 
-- **Each course covers one chapter only.** The repo ships 13 courses, one chapter each: Calculus, Linear Algebra, Probability Theory (two chapters), Data Structures, Computer Networks, Operating Systems, Microeconomics, Accounting, Corporate Finance, Machine Learning, Discrete Mathematics, and College Physics. 66 sections and 396 items in total.
+- **Each course covers one chapter only.** The repo ships 12 courses, one chapter each (Probability has two): Calculus, Linear Algebra, Probability Theory (two chapters), Data Structures, Computer Networks, Operating Systems, Microeconomics, Accounting, Corporate Finance, Machine Learning, Discrete Mathematics, and College Physics. 71 sections and 426 items in total.
 - **The syllabi are self-compiled and not yet checked against Chinese universities.** Chapter lists follow common subject matter. They have not been reconciled with public Chinese university syllabi or official exam syllabi, so coverage may not match what your school tests.
-- **The misconceptions are not backed by real student data yet.** All 132 misconceptions across the 13 courses were written from teaching experience and are marked `pending`. They need real learner feedback to be revised or dropped.
+- **The misconceptions are not backed by real student data yet.** All 142 misconceptions across the 13 packs were written from teaching experience and are marked `pending`. They need real learner feedback to be revised or dropped.
 - **No API key is required for the core loop.** Reading notes, solving problems, grading, misconception feedback, follow-up prompts, and variant checks all run locally in the browser. Bringing an API key is optional and only unlocks free-form AI Q&A on the right (currently DeepSeek and OpenAI, full-response rather than token streaming; without a key, the right pane searches the local lecture text).
 - **No backend, no telemetry.** This is a static web app with no accounts and no server-side data collection. Any API key and study progress stay in your own browser storage (note: `localStorage` is not an encrypted vault, so avoid saving keys on shared machines; clearing site data removes local progress). You can clear your key or export local mistake statistics anytime in Settings -> Privacy.
 - **Misconceptions are not yet backed by real student data.** All 10 misconceptions in the demo pack were authored from teaching experience (`evidence: "pending"`) and still need validation against real learner attempts.

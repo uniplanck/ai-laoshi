@@ -243,13 +243,20 @@ function Shell() {
   const coachStep = coachMode && Boolean(ws.guide && !ws.guide.paused && coachStageOf(ws.guide) === 'step');
   const deskPrefs = useSyncExternalStore(subscribeCoachDesk, readCoachDeskPrefs);
   const [mediumSide, setMediumSide] = useState<CoachDeskSide | null>(null);
-  const [coachLeftTab, setCoachLeftTab] = useState<CoachLeftTab>('notes');
+  const defaultLeftTab: CoachLeftTab = ws.notes.length ? 'notes' : 'source';
+  const [chosenLeftTab, setCoachLeftTab] = useState<CoachLeftTab>();
+  const coachLeftTab = chosenLeftTab ?? defaultLeftTab;
   const [leftFromCitation, setLeftFromCitation] = useState(false);
   const [askHost, setAskHost] = useState<HTMLDivElement | null>(null);
   const [leftRailFlash, setLeftRailFlash] = useState(false);
   const lastExplicitNonceRef = useRef<number>(leftView.nonce ?? 0);
   const deskLayout = computeCoachDeskLayout(viewport.width, deskPrefs, mediumSide);
   const coachDeskActive = coachStep && deskLayout.enabled;
+  // A deliberate tab choice lasts for the open lesson, never across books.
+  useLayoutEffect(() => {
+    setCoachLeftTab(undefined);
+    setLeftFromCitation(false);
+  }, [activeNotebookId, coachDeskActive]);
   const coachDeskWide = coachDeskActive && deskLayout.band !== 'one';
   const showCoachLeft = coachDeskWide && deskLayout.showLeft;
   const showCoachRight = coachDeskWide && deskLayout.showRight;
@@ -537,7 +544,7 @@ function Shell() {
         }
         if (target === 'left') {
           if (drawerRef.current === 'left') setDrawer(null);
-          else { setCoachLeftTab('notes'); setDrawer('left'); }
+          else { setCoachLeftTab(undefined); setDrawer('left'); }
         } else if (target === 'center') {
           setDrawer(null);
         }

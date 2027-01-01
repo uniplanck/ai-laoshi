@@ -7,6 +7,7 @@ import assert from 'node:assert/strict'
 
 const raw=JSON.parse(fs.readFileSync('packs/prob-ch01-events-probability.ptpack.json'))
 const root=path.resolve('dist')
+const probability='[data-pack="prob-ch01-events-probability.ai-laoshi.json"]'
 const out=path.resolve('.tmp/firstrun')
 fs.mkdirSync(out,{recursive:true})
 const base='/ai-laoshi/'
@@ -69,7 +70,7 @@ for(const [width,height] of [[1440,900],[390,844]]){
   }
   try{
     await p.goto(origin+base)
-    await click('[data-pack]')
+    await click(probability)
     await click('[data-coach-step-launch="sec-1-1"]')
     await loc('[data-pack-coach]').waitFor()
     const first=await state('lecture')
@@ -84,12 +85,19 @@ for(const [width,height] of [[1440,900],[390,844]]){
       metrics.tools={}
       for(const tool of ['source','notes','ask'])metrics.tools[tool]=await reachable('[data-coach-'+tool+']')
       await click('[data-coach-notes]')
-    }else await click('[data-coach-left-tab=notes]')
+      await loc('[data-coach-notes-empty]').waitFor()
+      await p.keyboard.press('Escape');await p.waitForTimeout(380)
+      await p.keyboard.press('Alt+1')
+    }else assert.match(await loc('.topbar .nb-current-name').innerText(),/概率论/)
+    await loc('[data-coach-left-source] .reader-scroll').waitFor()
+    assert.equal(await loc('[data-coach-left-tab=source]').getAttribute('aria-selected'),'true')
+    assert.match(await loc('[data-coach-left-source]').innerText(),/样本空间与样本点/)
+    await click('[data-coach-left-tab=notes]')
     await loc('[data-coach-notes-empty]').waitFor()
     await state('empty-notes')
     assert.equal(await loc('[data-notes-export-pdf]').count(),0)
     if(mobile){
-      await p.keyboard.press('Escape');await p.waitForTimeout(380)
+      await click('[data-coach-left] .drawer-close')
       await click('[data-coach-ask]')
     }
     const offline=await state('no-key')
@@ -155,13 +163,21 @@ for(const [width,height] of [[1440,900],[390,844]]){
     await state('combinations')
     assert.ok(await loc('[data-pack-coach]').locator('.math-unit[data-math-state=rendered]').count()>=2)
     await click('.topbar .brand')
-    await loc('[data-pack]').waitFor()
+    await loc(probability).waitFor()
     assert.match((await state('home-return')).text,/选一门课，开始/)
-    await click('[data-pack]')
+    await click(probability)
     await loc('[data-coach-progress]').waitFor()
     await state('resume')
     await click('[data-coach-progress]')
     await click('[data-coach-step-launch="sec-1-1"]')
+    // The whiteboard exercise created a handwritten note. Reopening should now
+    // prefer notes, while the source tab must still follow the selected section.
+    if(mobile)await p.keyboard.press('Alt+1')
+    await loc('[data-coach-left-tab=notes]').waitFor()
+    assert.equal(await loc('[data-coach-left-tab=notes]').getAttribute('aria-selected'),'true')
+    assert.equal(await loc('[data-coach-notes-empty]').count(),0)
+    if(mobile)await click('[data-coach-left] .drawer-close')
+    else await click('[data-coach-left-tab=source]')
     if(!await loc('[data-slot-form] input').count())await click('[data-coach-skip-to-drill]')
     if(!await loc('[data-drill-ladder-btn="1"]').count())await click('[data-drill-hint]')
     await click('[data-drill-ladder-btn="1"]')

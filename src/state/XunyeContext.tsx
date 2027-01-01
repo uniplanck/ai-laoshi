@@ -534,7 +534,7 @@ interface XunyeContextValue {
   paletteOpen: boolean;
   setPaletteOpen: (open: boolean) => void;
   leftView: LeftView;
-  followSection: (node:GuideNode)=>void;
+  followSection: (node:GuideNode, paneOpen?:boolean)=>void;
   openReader: (docId: string, chunkId?: string) => void;
   openSourceAnchor: (anchor: SourceAnchorRef, options?: { revisionNo?: number }) => SourceAnchorResolution;
   resolveCitation: (
@@ -1866,10 +1866,10 @@ export function XunyeProvider({ children }: { children: ReactNode }) {
     [openAnchorInternal, resolveCitation, showToast],
   );
 
-  const followSection=useCallback((node:GuideNode)=>{
+  const followSection=useCallback((node:GuideNode,paneOpen=false)=>{
     const span=node.spans[0];
-    if(!span||window.innerWidth<870||!effectivePanels(wsRef.current.panels).left ||
-        nodeChanged(node,docsRef.current))return;
+    if(!span || nodeChanged(node,docsRef.current))return;
+    if(!paneOpen && (window.innerWidth<870 || !effectivePanels(wsRef.current.panels).left))return;
     // 跟随只提供阅读起点，不生成引用选区、历史焦点或抽屉。
     const next:LeftView={mode:'reader',docId:span.docId,followStart:span.start,nonce:(leftViewRef.current.nonce??0)+1};
     leftViewRef.current=next;

@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import assert from 'node:assert/strict'
 const root=path.resolve('dist')
+const probability='[data-pack="prob-ch01-events-probability.ai-laoshi.json"]'
 const reflect=process.argv.includes('--reflect')
 const brand=process.argv.includes('--before')?'before':process.argv.includes('--after')?'after':''
 const eq=process.argv.includes('--equivalence')
@@ -104,12 +105,12 @@ for(const [width,height] of [[1440,960],[390,844]])for(const [label,answer] of e
  }
  try{
    await p.goto(origin+base)
-   await loc('[data-pack]').waitFor()
+   await loc(probability).waitFor()
    if(reflect){
      const raw=JSON.parse(fs.readFileSync('packs/prob-ch01-events-probability.ptpack.json'))
      const m=raw.coach['sec-1-1'].misconceptions[0]
      const text='我用 0.84 减了 0.72'
-     await click('[data-pack]')
+     await click(probability)
      await click('[data-coach-step-launch="sec-1-1"]')
      await click('[data-coach-skip-to-drill]')
      const slots=p.locator('[data-slot-form] input:visible')
@@ -170,7 +171,7 @@ for(const [width,height] of [[1440,960],[390,844]])for(const [label,answer] of e
      await shot('model')
      assert.ok(row.calls===1&&row.authOk&&row.scoped)
    }else if(eq){
-   await click('[data-pack]')
+   await click(probability)
    await click('[data-coach-step-launch="sec-1-2"]')
    await click('[data-coach-skip-to-drill]')
    await click('[data-pack-practice] summary')
@@ -196,21 +197,22 @@ for(const [width,height] of [[1440,960],[390,844]])for(const [label,answer] of e
      const field=p.getByLabel(name,{exact:true})
      await field.fill(bad);await p.locator('[data-pack]').waitFor({state:'detached'})
      if(brand&&name==='学校')await shot('empty-results')
-     await field.fill(good);await loc('[data-pack]').waitFor()
+     await field.fill(good);await loc(probability).waitFor()
    }
    const select=p.locator('.catalog-filters select')
    await select.selectOption('open')
    await p.locator('[data-pack]').waitFor({state:'detached'})
    await select.selectOption('calculator_banned')
-   await loc('[data-pack]').waitFor()
+   await loc(probability).waitFor()
    await shot('filters')
    await p.getByText('清空筛选',{exact:true}).click()
    await click('.catalog-filters summary')
-   assert.equal(await p.locator('[data-pack]').count(),1)
+   const catalog=JSON.parse(fs.readFileSync(path.join(root,'packs/index.json')))
+   assert.equal(await p.locator('[data-pack]').count(),catalog.packs.length)
    await click('[data-privacy]')
    await loc('[data-clear-model]').waitFor()
    await click('[data-settings-close]')
-   await click('[data-pack]')
+   await click(probability)
    await wait(500)
    await shot('plan')
    if(brand){

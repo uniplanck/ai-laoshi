@@ -183,14 +183,24 @@ export function CoachLeft({
     return () => cancelAnimationFrame(frame);
   }, [tab]);
 
+  // On reload and in a phone drawer there may not be a reader yet.
+  // Follow once on entry, so the reader's Back button still reaches the list.
+  const openedSection = useRef<string>();
+  useLayoutEffect(() => {
+    const id = tab === 'source' ? ws.guide?.at : undefined;
+    if (openedSection.current === id) return;
+    openedSection.current = id;
+    if (!id || (leftView.mode !== 'list' && leftView.followStart === undefined)) return;
+    const current = ws.guide?.nodes.find(n => n.id === id);
+    if (current && (leftView.mode === 'list' || leftView.docId !== current.spans[0]?.docId)) {
+      followSection(current, true);
+    }
+  }, [tab, ws.guide, leftView, followSection]);
+
   const switchTab = (next: CoachLeftTab) => {
     if (tab === 'notes' && next !== 'notes') {
       captureNotesSnapshot();
       flushAllNoteDrafts('switch-panel');
-    }
-    if(next==='source'&&leftView.mode==='list'){
-      const current=ws.guide?.nodes.find(n=>n.id===ws.guide?.at);
-      if(current)followSection(current);
     }
     onTabChange(next);
   };
