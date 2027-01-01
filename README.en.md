@@ -22,7 +22,9 @@ This repository open-sources the classroom: the web app and the course-pack vali
 
 ## Honest Boundaries
 
-- **Only one demo course pack ships today.** The repo includes *Probability Theory, Chapter 1: Random Events and Probability* (5 sections, 30 items: 14 multi-blank, 6 numeric, 7 single-choice, 2 cloze, and 1 open-ended question) to prove the full workflow end to end.
+- **Each course covers one chapter only.** The repo ships 13 courses, one chapter each: Calculus, Linear Algebra, Probability Theory (two chapters), Data Structures, Computer Networks, Operating Systems, Microeconomics, Accounting, Corporate Finance, Machine Learning, Discrete Mathematics, and College Physics. 66 sections and 396 items in total.
+- **The syllabi are self-compiled and not yet checked against Chinese universities.** Chapter lists follow common subject matter. They have not been reconciled with public Chinese university syllabi or official exam syllabi, so coverage may not match what your school tests.
+- **The misconceptions are not backed by real student data yet.** All 132 misconceptions across the 13 courses were written from teaching experience and are marked `pending`. They need real learner feedback to be revised or dropped.
 - **No API key is required for the core loop.** Reading notes, solving problems, grading, misconception feedback, follow-up prompts, and variant checks all run locally in the browser. Bringing an API key is optional and only unlocks free-form AI Q&A on the right (currently DeepSeek and OpenAI, full-response rather than token streaming; without a key, the right pane searches the local lecture text).
 - **No backend, no telemetry.** This is a static web app with no accounts and no server-side data collection. Any API key and study progress stay in your own browser storage (note: `localStorage` is not an encrypted vault, so avoid saving keys on shared machines; clearing site data removes local progress). You can clear your key or export local mistake statistics anytime in Settings -> Privacy.
 - **Misconceptions are not yet backed by real student data.** All 10 misconceptions in the demo pack were authored from teaching experience (`evidence: "pending"`) and still need validation against real learner attempts.
@@ -106,6 +108,6 @@ npm run verify
 
 ## License
 
-- **Demo course pack:** `packs/prob-ch01-events-probability.ptpack.json` is licensed under `CC-BY-4.0` with a self-authored syllabus. Attribution and a note of changes are required when redistributing or adapting it.
+- **Course packs:** All 13 course packs under `packs/` are licensed under `CC-BY-4.0` with self-authored syllabi. Attribution and a note of changes are required when redistributing or adapting them.
 - **Community course pack policy:** Packs submitted to this repository must use a redistribution-friendly license (`MIT`, `CC-BY-4.0`, `CC0-1.0`, or `Apache-2.0`). Syllabus sources with `NC` or `SA` restrictions are not accepted.
-- **Application source code:** Governed by the `LICENSE` file in the repository root (finalized after completing license review across retained code and third-party dependencies before public release).
+- **Application source code:** MIT, see [LICENSE](./LICENSE) in the repository root.
