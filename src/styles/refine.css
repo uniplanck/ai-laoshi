@@ -457,7 +457,7 @@
 .drill-start > details[open] { flex-basis:100%; }
 .drill summary { color:var(--accent); cursor:pointer; line-height:1.5; padding:10px 0; }
 .drill .btn,.drill .btn-link { min-height:44px; white-space:normal; }
-.drill-tag { margin-left:8px; border-radius:var(--r-sm); padding:2px 6px; font-size:12px; color:var(--accent); background:var(--accent-soft); }
+.drill-tag { margin-left:8px; border-radius:var(--r-full); padding:2px 10px; font-size:12px; color:var(--accent); background:var(--accent-soft); }
 .drill-practice { padding:18px; border-radius:var(--r-card); border:1px solid var(--line-strong); background:var(--surface); }
 .drill-stem { font-size:16px; line-height:1.75; margin:0 0 14px; }
 .drill-form .input { flex:1 1 200px; width:100%; min-width:0; height:44px; }
@@ -502,7 +502,7 @@
 .home-courses [data-pack]:enabled:hover { border-color:var(--accent); color:var(--accent); }
 .course-number {
   grid-row:span 2; display:grid; place-items:center; font-size:14px; height:36px; width:36px;
-  font-variant-numeric:tabular-nums; border-radius:var(--r-md); background:var(--accent-soft); color:var(--accent);
+  font-variant-numeric:tabular-nums; border-radius:var(--r-full); background:var(--accent-soft); color:var(--accent);
 }
 .course-card-name { font-weight:560; font-size:17px; line-height:1.4; overflow-wrap:anywhere; }
 .home-courses small { font-size:13px; color:var(--ink-2); }
