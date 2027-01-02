@@ -44,6 +44,12 @@ test('单选题错因同时兼容大写字母、小写字母与选项原文，�
 
   // 小写字母同样归一化为大写字母
   assert.equal(singleTrapValue(qLetter, trapLetter.toLowerCase()), trapLetter)
+  // 判对时（无论传入选项字母还是标准答案全文）均能稳定解析出正确选项字母用于展示绿色对勾态
+  const expectedTextKey = String.fromCharCode(65 + qText.options.indexOf(qText.answers[0]))
+  const expectedLetterKey = String.fromCharCode(65 + qLetter.options.indexOf(qLetter.answers[0]))
+  assert.equal(singleTrapValue(qText, qText.answers[0]), expectedTextKey)
+  assert.equal(singleTrapValue(qText, expectedTextKey.toLowerCase()), expectedTextKey)
+  assert.equal(singleTrapValue(qLetter, qLetter.answers[0]), expectedLetterKey)
 })
 
 test('含竖线的单空填空题能正确判分并命中错因统计', async () => {

@@ -44,6 +44,7 @@ import {clearLessonPage,readLessonPage,setLessonPage} from '../lib/studyPrefs';
 import {useScoreTier} from './ScoreTierSwitch';
 import {HighlightOverlay} from './HighlightOverlay';
 import {AnswerSlots,SubmittedSteps} from './AnswerSlots';
+import {singleTrapValue} from '../lib/ptpack';
 import type {Drill} from '../lib/drill';
 
 const FinanceFigure=lazy(()=>import('./FinanceFigure'));
@@ -789,7 +790,23 @@ export function DrillLesson({turn,coach,onScreenChange,initialPage}:{turn:QaTurn
             ?(mastery?(/做对|答对/.test(mastery)?mastery:`答对了 · ${mastery}`):'做对了 · 已过')
             :(mastery??(coach?'这类还不稳，明天先回来':'有出入 · 不稳'))}
         </p> : <p className="t-meta">对照解法，看看自己哪一步有出入。</p>}
+        {result==='passed' && question?.kind==='single' && question.options && (() => {
+          const picked = lastTry ? singleTrapValue(question, lastTry) : singleTrapValue(question, question.answers[0]);
+          return <div className="single-choice-group is-settled" role="list" aria-label="单选题已答结果" data-single-settled>
+            {question.options.map((label, index) => {
+              const choice = String.fromCharCode(65 + index);
+              const ok = picked === choice;
+              return <div key={choice} role="listitem" className="single-choice-option" data-choice={choice}
+                data-choice-state={ok ? 'ok' : undefined}>
+                <span className="single-choice-key mono" aria-hidden="true">{ok ? '✓' : choice}</span>
+                <span className="single-choice-label"><MathText text={label}/></span>
+              </div>;
+            })}
+          </div>;
+        })()}
         {result==='passed' && spec && <SubmittedSteps spec={spec} input={lastTry} result={previous}/>}
+        {active&&result==='passed'&&nextItem&&<button type="button" className="btn practice-swap" data-next-variant={nextItem.level}
+          disabled={disabled} onClick={()=>startItem(nextItem)}>{swap&&nextItem.level===1?'基础变式':'再来一道 · '+LABELS[nextItem.level]}</button>}
         {revealedTraps.length>0&&<div className="drill-step" data-revealed-traps>
           <div className="drill-caption">刚才踩中的错因</div>
           {revealedTraps.map((why,i)=><p key={i}><MathText text={why}/></p>)}
@@ -805,8 +822,6 @@ export function DrillLesson({turn,coach,onScreenChange,initialPage}:{turn:QaTurn
           <button type="button" className="btn" data-self-miss disabled={disabled} onClick={()=>rate('shaky')}>有出入</button>
         </div>}
         {result&&switcher}
-        {active&&result==='passed'&&nextItem&&<button type="button" className="btn practice-swap" data-next-variant={nextItem.level}
-          disabled={disabled} onClick={()=>startItem(nextItem)}>{swap&&nextItem.level===1?'基础变式':'再来一道 · '+LABELS[nextItem.level]}</button>}
         {coach && active && result==='shaky' && !item && <div className="coach-shaky-branch" data-coach-shaky-branch>
           {shakyChoice ? (
             <p className="coach-shaky-note" role="status" data-coach-pre-inserted={shakyChoice.kind==='pre'?'true':undefined} data-coach-calc-noted={shakyChoice.kind==='calc'?'true':undefined}>

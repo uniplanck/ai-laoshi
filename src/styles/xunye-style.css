@@ -57,16 +57,21 @@
 .coach-right .qa-service[data-qa-service="offline"] > span {white-space:normal;overflow:visible}
 
 .single-choice-group {display:grid;gap:8px;min-width:0}
-.slot-form .single-choice-option[type=button] {
+.single-choice-group.is-settled {margin:10px 0 12px}
+.slot-form .single-choice-option[type=button],
+.single-choice-group.is-settled .single-choice-option {
   display:flex;align-items:flex-start;justify-content:flex-start;gap:10px;width:100%;min-height:44px;padding:10px 12px;
   text-align:left;line-height:1.5;color:var(--ink);background:var(--surface);
-  border:1px solid var(--line-strong);border-radius:var(--r-md);cursor:pointer;
+  border:1px solid var(--line-strong);border-radius:var(--r-md);cursor:pointer;box-sizing:border-box;
 }
+.single-choice-group.is-settled .single-choice-option {cursor:default;min-height:0;padding:8px 12px}
+.single-choice-group.is-settled .single-choice-option:not([data-choice-state="ok"]) {opacity:0.72}
 .slot-form .single-choice-option[type=button]:hover:not(:disabled),
 .slot-form .single-choice-option[type=button]:focus-visible {border-color:var(--accent);background:var(--surface-sunken)}
 .slot-form .single-choice-option[type=button][aria-pressed="true"] {border-color:var(--accent);background:var(--accent-soft);font-weight:550}
 .slot-form .single-choice-option[type=button][data-choice-state="wrong"] {border-color:var(--weak);background:var(--weak-soft);color:var(--weak)}
-.slot-form .single-choice-option[type=button][data-choice-state="ok"] {border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.slot-form .single-choice-option[type=button][data-choice-state="ok"],
+.single-choice-group.is-settled .single-choice-option[data-choice-state="ok"] {border-color:var(--ok);background:var(--ok-soft);color:var(--ok);font-weight:550}
 .single-choice-key {
   flex:none;width:24px;height:24px;border-radius:999px;border:1px solid var(--line-strong);
   display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:var(--ink-2);
