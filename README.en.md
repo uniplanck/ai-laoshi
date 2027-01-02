@@ -2,7 +2,9 @@
 
 **Understood the lecture, still got the problem wrong?**
 
-Distill a course into a tutor. Lecture notes on the left, guided practice in the middle, optional AI Q&A on the right.
+Distill a course into a tutor (UI and course content are currently in Chinese). On wide desktops it uses a 3-pane layout (narrow screens collapse into drawers): lecture notes & personal notes on the left, guided practice in the middle, local lecture search or optional AI Q&A on the right.
+
+![Teacher Ai 15-second demo: it asks how you reasoned before showing the answer](docs/assets/demo-15s.gif)
 
 <p align="center">
   <a href="https://ynugyz.github.io/ai-laoshi/">
@@ -14,27 +16,30 @@ Distill a course into a tutor. Lecture notes on the left, guided practice in the
 
 ## What It Does
 
-1. **Practice closed-book first.** Pick a section and solve the anchor problem without peeking at the notes. Cloze items accept equivalent phrasings, and numeric items accept fractions, decimals, and percentages.
-2. **Get asked how you thought when you miss.** Instead of dumping the solution, the tutor matches known misconceptions from the course pack and asks what reasoning led to your answer.
-3. **Prove mastery on a fresh variant.** Reading the explanation is not enough. You unlock completion only after solving a new variant on your own.
+1. **Worked examples and anchor practice.** By default each section opens with a worked-example walkthrough (Screen 3 "Ask yourself before solving" only lists self-check questions without revealing misconception names beforehand) and a formula summary card, or you can skip straight to the anchor problem (selecting the "Drill only" goal jumps straight into practice; the left notes pane stays open by default on wide desktops and peeking is tracked as an aid, while a separate Closed-Book Quiz modal locks out the notes). Cloze items match predefined equivalent phrasings, and numeric items accept fractions, decimals, and percentages.
+2. **Get asked how you thought without spoiler leaks.** Within 3 attempts, instead of dumping the full solution or spoiler-heavy trap explanations while retries remain (and single-choice items with only one solution step do not expose the "Show step 1" hint during retries), the tutor opens a reflection prompt ("How did you think through this?"): matching any of the 614 traps triggers a targeted follow-up from the pack, unmatched misses trigger a general prompt, and submitted reflections are echoed and saved locally.
+3. **Clear completion tracking and variant verification.** Solving the anchor problem independently marks the section passed (exhausting 3 tries marks it "shaky today", and solving with hints or after viewing the solution marks it as assisted rather than independently mastered). Once you pass or run out of tries, the full solution and any traps you hit are revealed together, with a "Verify with a fresh variant" button to test transfer.
 
-This repository open-sources the classroom: the web app and the course-pack validation and build toolchain. Carefully curated course packs can live separately under closed licenses while sharing the same open `ai-laoshi-pack` v2 data format.
+This repository open-sources the classroom (the web app and course-pack toolchain under MIT) alongside 13 starter course packs (CC-BY-4.0). Carefully curated course packs can live separately under closed licenses while sharing the same open `ai-laoshi-pack` v2 data format.
 
 ## Honest Boundaries
 
-- **Only one demo course pack ships today.** The repo includes *Probability Theory, Chapter 1: Random Events and Probability* (5 sections, 30 items: 14 multi-blank, 6 numeric, 7 single-choice, 2 cloze, and 1 open-ended question) to prove the full workflow end to end.
-- **No API key is required for the core loop.** Reading notes, solving problems, grading, misconception feedback, follow-up prompts, and variant checks all run locally in the browser. Bringing an API key is optional and only unlocks free-form AI Q&A on the right (currently DeepSeek and OpenAI, full-response rather than token streaming; without a key, the right pane searches the local lecture text).
-- **No backend, no telemetry.** This is a static web app with no accounts and no server-side data collection. Any API key and study progress stay in your own browser storage (note: `localStorage` is not an encrypted vault, so avoid saving keys on shared machines; clearing site data removes local progress). You can clear your key or export local mistake statistics anytime in Settings -> Privacy.
-- **Misconceptions are not yet backed by real student data.** All 10 misconceptions in the demo pack were authored from teaching experience (`evidence: "pending"`) and still need validation against real learner attempts.
+- **One core chapter per course (two chapters for Probability).** The repo ships 12 courses across 13 packs: Calculus, Linear Algebra, Probability Theory (Chapters 1 & 2), Data Structures (Trees), Computer Networks (Transport Layer), Operating Systems (Processes & Threads), Microeconomics, Accounting, Corporate Finance, Machine Learning, Discrete Mathematics, and College Physics. 71 sections and 426 items in total — not always Chapter 1, and far from complete courses.
+- **The syllabi are self-compiled and not yet checked against Chinese universities.** Chapter lists follow common subject matter. They have not been reconciled with public Chinese university syllabi or official exam syllabi, so coverage may not match what your school tests.
+- **The misconceptions are not backed by real student data yet.** All 163 misconceptions (and 614 traps) across the 13 packs were written from teaching experience and are marked `pending`. They need real learner feedback to be revised or dropped.
+- **Limited device/browser testing.** So far the app has only been tested in desktop and mobile-emulated Chrome; physical phones and Safari have not been systematically tested.
+- **No API key is required for the core loop.** Reading notes, solving problems, grading, misconception feedback, follow-up prompts, and variant practice all run locally in the browser. Bringing an API key is optional and unlocks free-form AI Q&A on the right plus an optional "ask one more follow-up" button after reflection (currently DeepSeek and OpenAI, full-response rather than token streaming; without a key, the right pane searches the local lecture text).
+- **No backend, no telemetry.** This is a static web app with no accounts and no server-side data collection (the static host only receives standard page-load requests). Any API key and study progress stay in your own browser storage (note: `localStorage` is not an encrypted vault, so avoid saving keys on shared machines; clearing site data removes local progress). You can clear your key or export local mistake statistics for the current course anytime in Settings -> Privacy (exports include your submitted reflections verbatim, but never raw answer inputs, notes, or keys).
 
 ## Turn Your School's Course into a Pack (With Your Name on It)
 
-A course pack is a single JSON file. Once it passes the validator, it loads straight into Teacher Ai with full credit in `meta.authors` and `meta.contributors`.
+A course pack is a single JSON file (`ai-laoshi-pack` v2). Once it passes the validator, you can drag-and-drop it straight into Teacher Ai locally; merged packs preserve credit in `meta.authors` and `meta.contributors` (`authors` currently appear in import preview and list views; homepage cards and contributor UI rendering are still planned).
 
 Want to author an open course pack for a class you know well, or help improve the app and validator? Start here:
 
 - [Contributing Guide (`CONTRIBUTING.md`)](./CONTRIBUTING.md)
-- [Good First Issues (`GOOD_FIRST_ISSUES.md`)](./GOOD_FIRST_ISSUES.md)
+- [Good First Issues](https://github.com/ynugyz/ai-laoshi/labels/good%20first%20issue)
+- [Course Pack Format v2 (`docs/pack-format-v2.md`)](./docs/pack-format-v2.md)
 
 ## Run Locally
 
@@ -67,7 +72,7 @@ npm run validate-pack
 # TypeScript typecheck
 npm run typecheck
 
-# Public unit test suite (pack conversion, cloze equivalence, privacy, reflection)
+# Public unit test suite (pack conversion, cloze equivalence, privacy, reflection, first-run, drill fixes, retry-gate)
 npm test
 
 # Light/dark theme color contrast check
@@ -76,7 +81,7 @@ npm run check:contrast
 # Browser end-to-end regression (root path, subpath, cloze equivalence)
 npm run test:browser
 
-# Full verification pipeline (build + unit tests + browser + reflection)
+# Full verification pipeline (build + unit tests + browser + reflection + first-run)
 npm run verify
 ```
 
@@ -84,8 +89,8 @@ npm run verify
 
 ```text
 .
-├── packs/                 # Source ai-laoshi-pack v2 JSON files
-│   └── prob-ch01-events-probability.ptpack.json
+├── packs/                 # Source ai-laoshi-pack v2 JSON files (13 course packs)
+│   └── prob-ch01-events-probability.ptpack.json  # plus 12 other course packs
 ├── public/packs/          # Generated static packs (.ai-laoshi.json) and index.json
 ├── scripts/
 │   ├── build-ptpacks.mjs  # Validates packs/ and compiles public/packs/
@@ -106,6 +111,6 @@ npm run verify
 
 ## License
 
-- **Demo course pack:** `packs/prob-ch01-events-probability.ptpack.json` is licensed under `CC-BY-4.0` with a self-authored syllabus. Attribution and a note of changes are required when redistributing or adapting it.
+- **Course packs:** All 13 course packs (across 12 courses) under `packs/` are licensed under `CC-BY-4.0` with self-authored syllabi. Attribution and a note of changes are required when redistributing or adapting them.
 - **Community course pack policy:** Packs submitted to this repository must use a redistribution-friendly license (`MIT`, `CC-BY-4.0`, `CC0-1.0`, or `Apache-2.0`). Syllabus sources with `NC` or `SA` restrictions are not accepted.
-- **Application source code:** Governed by the `LICENSE` file in the repository root (finalized after completing license review across retained code and third-party dependencies before public release).
+- **Application source code:** MIT, see [LICENSE](./LICENSE) in the repository root.

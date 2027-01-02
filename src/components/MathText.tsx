@@ -1,3 +1,4 @@
+import {cleanLessonText} from '../lib/lessonText';
 import { memo, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { splitMathTextSegments } from '../lib/mathText';
 
@@ -103,12 +104,12 @@ const Formula = memo(function Formula({ source, tex, display, start }: {
 
 // 只替换两侧有空格的卡片分隔符，保持两个 UTF-16 位置，原文、代码、公式与导出不动。
 function displayText(value: string) {
-  return value.replace(/(?<=\s)::(?=\s)/g, '：\u200b');
+  return cleanLessonText(value).replace(/(?<=\s)::(?=\s)/g, '：\u200b');
 }
 
 /** React owns the boundary of each formula. Its children are managed solely by KaTeX. */
 export const MathText = memo(function MathText({ text, offset = 0 }: { text: string; offset?: number }) {
-  if (!text || (!text.includes('$') && !text.includes('\\'))) return displayText(text);
+  if (!text)return null;
   const segments = splitMathTextSegments(text);
   if (segments.length === 1 && segments[0].kind === 'text') return displayText(text);
   const nodes: ReactNode[] = [];

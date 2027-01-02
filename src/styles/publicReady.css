@@ -94,8 +94,8 @@
 .settings h2 { margin-bottom: 18px; }
 .settings h3 { font-size: 15px; font-weight: 500; margin: 20px 0 8px; }
 .settings p { margin: 14px 0; }
-.setting-segments { padding: 4px; min-height: 44px; display: flex; border-radius: var(--r-md); background: var(--surface-sunken); }
-.setting-segments button { text-align: center; flex: 1; padding: 4px; min-width: 0; border-radius: var(--r-sm); color: var(--ink-2); }
+.setting-segments { padding: 4px; min-height: 44px; display: flex; border-radius: var(--r-full); background: var(--surface-sunken); }
+.setting-segments button { text-align: center; flex: 1; padding: 4px 10px; min-width: 0; border-radius: var(--r-full); color: var(--ink-2); }
 .setting-segments [aria-pressed=true] { background: var(--surface); color: var(--ink); outline: 1px solid var(--line-strong); outline-offset: -1px; }
 .setting-segments button:focus-visible { outline: 2px solid var(--accent); }
 .setting-example { margin: 20px 0; padding: 18px; background: var(--bg); border-radius: var(--r-md); }
@@ -155,7 +155,7 @@
 }
 .onboarding-tour-entry {
   display:flex; align-items:center; justify-content:space-between; width:100%; min-height:36px;
-  margin:0 0 8px; padding:6px 10px; border-radius:var(--r-md);
+  margin:0 0 8px; padding:6px 14px; border-radius:var(--r-full);
   background:var(--accent-soft); color:var(--accent); font-size:13px; font-weight:600;
 }
 .onboarding-tour-entry:hover { filter:brightness(0.97); }
@@ -210,7 +210,7 @@
 }
 .gt-actions { display:flex; align-items:center; gap:6px; padding-top:2px; }
 .gt-skip {
-  margin-right:auto; min-height:36px; padding:0 10px; border-radius:var(--r-sm);
+  margin-right:auto; min-height:36px; padding:0 12px; border-radius:var(--r-full);
   font-size:13px; color:var(--ink-2);
 }
 .gt-skip:hover { background:var(--surface-hover); color:var(--ink); }

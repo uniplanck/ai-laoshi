@@ -101,10 +101,10 @@ test('不同槽位的同值陷阱不拦截，叠加缺省槽位同值陷阱则�
 })
 test('错因陷阱 value 的数值等价与全角空白等价也算重复',()=>{
  const a=structuredClone(raw),qa=a.items.find(x=>x.id==='sec-1-1-m0');
- qa.traps[0].value='0.12';qa.traps[1].value='3/25';
+ qa.traps[0].slot=1;qa.traps[1].slot=1;qa.traps[0].value='0.12';qa.traps[1].value='3/25';
  assert.throws(()=>ptpack2(a),/同一作用空位存在重复的错因陷阱值/);
  const b=structuredClone(raw),qb=b.items.find(x=>x.id==='sec-1-1-m0');
- qb.traps[0].value='条件写反';qb.traps[1].value=' 条件写反　';
+ qb.traps[0].slot=1;qb.traps[1].slot=1;qb.traps[0].value='条件写反';qb.traps[1].value=' 条件写反　';
  assert.throws(()=>ptpack2(b),/同一作用空位存在重复的错因陷阱值/);
 })
 test('level 0 母题错因陷阱要求豁免 open 题，两个示例课包不受影响',()=>{
@@ -115,6 +115,18 @@ test('level 0 母题错因陷阱要求豁免 open 题，两个示例课包不受
  badCopy.items.find(x=>x.id==='unit-0').traps=[];
  assert.throws(()=>ptpack2(badCopy),/母题至少需要一条错因陷阱/);
  assert.doesNotThrow(()=>ptpack2(structuredClone(sample)));
+})
+test('本节 misconceptions 为空数组时允许 level 0 母题不带 traps',()=>{
+ const copy=structuredClone(sample),sec=copy.items[0].section;
+ copy.coach[sec].misconceptions=[];
+ for(const q of copy.items)if(q.section===sec)q.traps=[];
+ assert.doesNotThrow(()=>validatePack(copy));
+})
+test('文字陷阱仅内部空格不同不算重复，如 SELECT a b 与 SELECT ab',()=>{
+ const copy=structuredClone(raw),q=copy.items.find(x=>x.id==='sec-1-1-m0');
+ const base=q.traps[0];
+ q.traps.push({...base,value:'SELECT a b'},{...base,value:'SELECT ab'});
+ assert.doesNotThrow(()=>validatePack(copy));
 })
 test('数值验算拒绝非白名单表达式',()=>{
  assert.equal(verifyNumber('2+3*4',{},'14'),true)

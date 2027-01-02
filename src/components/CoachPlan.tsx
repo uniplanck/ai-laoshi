@@ -54,7 +54,7 @@ export function CoachPlan({
   onStart?: () => void;
   onClose?: () => void;
 }) {
-  const { ws, docs, activeNotebook, mutateWs, teach, qaPending, server } = useXunye();
+  const { ws, docs, activeNotebook, mutateWs, teach, followSection, qaPending, server } = useXunye();
   const guide = ws.guide;
   const packId = ws.study?.pack?.id;
   const notice=null;
@@ -168,13 +168,24 @@ export function CoachPlan({
     };
     const nextGuide: Guide = { ...guide, at, paused: false, plan };
     writeView('coach');
-    mutateWs((prev) => ({ ...prev, guide: nextGuide,
-      ...(prev.studyPrefs?.replan ? { studyPrefs: { ...prev.studyPrefs, replan: false } } : {}),
-      learn:{...(prev.learn??{v:1 as const,log:[]}),exam:exam||undefined} }));
+    mutateWs((prev) => {
+      const reopen = nextGoal === 'drill'
+        ? prev.qaTurns.find((t) => t.guide?.guideId === nextGuide.id && t.guide.nodeId === at && t.guide.role === 'teach' && t.drill && !t.drill.open)
+        : undefined;
+      return {
+        ...prev,
+        ...(reopen ? { qaTurns: prev.qaTurns.map((t) => (t === reopen ? { ...t, drill: { ...t.drill!, open: true as const } } : t)) } : {}),
+        guide: nextGuide,
+        ...(prev.studyPrefs?.replan ? { studyPrefs: { ...prev.studyPrefs, replan: false } } : {}),
+        learn: { ...(prev.learn ?? { v: 1 as const, log: [] }), exam: exam || undefined },
+      };
+    });
     onStart?.();
     const targetNode = nextGuide.nodes.find((n) => n.id === at);
     if (targetNode && !lessonTurn({ ...ws, guide: nextGuide }, targetNode)) {
       void teach(nextGuide);
+    } else if(targetNode) {
+      followSection(targetNode);
     }
   };
 
@@ -203,10 +214,10 @@ export function CoachPlan({
           <button
             type="button"
             className="btn-link coach-bench-link"
-            data-coach-switch="bench"
+            data-coach-switch="bench" title="切换到复习工具"
             onClick={() => writeView('bench')}
           >
-            工作台
+            切换视图
           </button>
         </div>
         <h1 className="coach-title">{baseFinished ? '先学的都过完了' : '今天收工'}</h1>
@@ -265,7 +276,7 @@ export function CoachPlan({
             data-coach-to-bench
             onClick={() => writeView('bench')}
           >
-            去工作台翻笔记
+            去翻笔记
           </button>
         </div>
       </section>
@@ -275,13 +286,17 @@ export function CoachPlan({
   // 路线卡
   const drillCount = stepNodes.filter(hands).length;
   const aiCount = stepNodes.filter((n) => !n.lesson).length;
-  const routeHands = routeHandsHint(stepNodes, hands);
+  const todoStepNodes = stepNodes.filter((n) => !(n.doneAt && n.doneAt >= start));
+  const routeHands = routeHandsHint(todoStepNodes.length ? todoStepNodes : stepNodes, hands);
   const highFallbackIds =
     !edition&&!stepNodes.length && effectiveGoal !== 'high'
       ? buildDay(scope, { days, goal: 'high', docs: docFilter }, course, now, hands, review, pace)
       : [];
 
-  const restCount = Math.max(0, cov.total - stepNodes.length);
+  const stepIdSet = new Set(stepNodes.map((n) => n.id));
+  const restCount = scopeNodes.filter(
+    (n) => !n.doneAt && (effectiveGoal !== 'drill' || hands(n)) && !stepIdSet.has(n.id),
+  ).length;
   const coverageLine =
     settings && pace ? '按 '+settings.targetDays+' 天安排，每天 '+settings.dailyHours+' 小时。当前范围还剩 '+cov.total+' 节。' :
     days === 0
@@ -307,13 +322,13 @@ export function CoachPlan({
         <button
           type="button"
           className="btn-link coach-bench-link"
-          data-coach-switch="bench"
+          data-coach-switch="bench" title="切换到复习工具"
           onClick={() => {
             if (onClose) onClose();
             else writeView('bench');
           }}
         >
-          {onClose ? '返回工作台' : '工作台'}
+          {onClose ? '返回' : '切换视图'}
         </button>
       </div>
 
@@ -387,11 +402,13 @@ export function CoachPlan({
             {stepNodes.map((n, i) => {
               const isBack = review?.due.includes(n.id) || n.mark === 'shaky' && !!n.doneAt && n.doneAt < start;
               const isDoneToday = !!n.doneAt && n.doneAt >= start;
+              const isShakyToday = isDoneToday && n.mark === 'shaky';
+              const isPassedToday = isDoneToday && !isShakyToday;
               const hasExercise = hands(n);
               return (
                 <li
                   key={n.id}
-                  className={`coach-step-item${isDoneToday ? ' is-done' : ''}${resuming && i === resumeIdx ? ' is-next' : ''}`}
+                  className={`coach-step-item${isPassedToday ? ' is-done' : ''}${resuming && i === resumeIdx ? ' is-next' : ''}`}
                   data-coach-step-id={n.id}
                 >
                   <button
@@ -405,7 +422,9 @@ export function CoachPlan({
                     <span className="coach-step-title">{n.title}</span>
                     {isBack ? (
                       <span className="coach-badge coach-badge-back">{review?.due.includes(n.id)?'今天复练':'昨天不稳'}</span>
-                    ) : isDoneToday ? (
+                    ) : isShakyToday ? (
+                      <span className="coach-badge coach-badge-back">今天不稳</span>
+                    ) : isPassedToday ? (
                       <span className="coach-badge coach-badge-done">今天已过</span>
                     ) : hasExercise ? (
                       <span className="coach-badge">有题</span>

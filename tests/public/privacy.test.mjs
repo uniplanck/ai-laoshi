@@ -6,18 +6,18 @@ import {mistakeStats,matchedTrap} from '../../src/lib/mistakeStats.ts'
 import {modelSelection,saveConnection,clearConnection,sendToModel} from '../../src/lib/modelLocal.ts'
 
 const pt=validatePack(JSON.parse(fs.readFileSync('packs/prob-ch01-events-probability.ptpack.json')))
-test('统计只投影题号、课程、判定、耗时和序号，不附带原答或身份',()=>{
+test('统计只包含已做题的章节标题、题号、课程、判定、耗时和序号，不附带原答或身份',()=>{
   const q=pt.items[0]
   const attempt={k:'try',mode:'num',itemId:q.id,ok:0,n:q.section,raw:q.traps[0].value+'|0.01',ms:1250,
     t:199999, note:'never-copy-note',email:'do-not-copy',ip:'192.0.2.31',key:'never-copy-model'}
   assert.equal(matchedTrap(pt,q.id,attempt.raw),0)
   const payload=mistakeStats(pt,{log:[attempt,{...attempt,ok:1,ms:2375},{...attempt,itemId:'foreign'}]})
-  assert.equal(payload.questions.length,30)
-  assert.deepEqual(payload.questions[0],{itemId:q.id,attempts:[
+  assert.equal(payload.questions.length,1)
+  assert.deepEqual(payload.questions[0],{itemId:q.id,sectionTitle:pt.lecture.sections[0].title,attempts:[
     {correct:false,elapsedMs:1250,trap:1,misconception:1},
     {correct:true,elapsedMs:2375,trap:null,misconception:null},
   ]})
-  assert.ok(payload.questions.slice(1).every(row=>!row.attempts.length))
+  assert.deepEqual(mistakeStats(pt).questions,[])
   assert.doesNotMatch(JSON.stringify(payload),/192\.0\.2|never-copy|199999|do-not-copy|email|key|raw|0\.01/)
   assert.throws(()=>mistakeStats({...pt,meta:{...pt.meta,id:'192.0.2.31'}}))
 })

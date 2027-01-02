@@ -56,13 +56,13 @@ export function GuideRedo(){
   return <section className="right-section" aria-label="带学错题" data-guide-redo>
     <h3 className="right-h">带学错题 · {active.length}</h3>
     {active.map(t=><div key={t.id} className="practice-actions">
-      <span>{t.check.question.stem}</span>
+      <span><MathText text={t.check.question.stem}/></span>
       <button type="button" className="btn btn-sm" disabled={!!qaPending} onClick={()=>startGivenQuiz([t.check.question],'finish')}>
         独立复做（{mastery(t)}/2）
       </button>
     </div>)}
     {finished>0 && <details><summary>已斩杀 · {finished}</summary>
-      {turns.filter(mastered).map(t=><p key={t.id}>{t.check.question.stem}</p>)}
+      {turns.filter(mastered).map(t=><p key={t.id}><MathText text={t.check.question.stem}/></p>)}
     </details>}
   </section>;
 }

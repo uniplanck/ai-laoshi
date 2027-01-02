@@ -5,6 +5,8 @@ type SlotVariant='base'|'r1'|'nextval'|'postfix'|'level-order';
 export {hasExerciseCatalog,resolveExercise} from '#study-bank';
 import type {LessonCard} from './lessonCards.ts';
 import type {Drill,DrillProgress} from './drill.ts';
+import type {Problem} from './ptpack.ts';
+import {trapHit,type Trap} from './variantTools.ts';
 
 export type Exercise={
   key:SlotVariant|'variant'; id:string; drill:Drill; spec:SlotSpec; hint?:string;
@@ -36,9 +38,41 @@ export function exerciseResult(item:Exercise,input:string){
   return gradeSlots(raw,item.spec,gradeVariantNumber);
 }
 
+export const MAX_TRIES=3;
 export function recordExercise(state:DrillProgress,input:string,pass:boolean):DrillProgress {
-  const tries=[...state.tries,input].slice(-3);
-  const reveal=pass||tries.length>=(state.first?2:3);
+  const tries=[...state.tries,input].slice(-MAX_TRIES);
+  const reveal=pass||tries.length>=MAX_TRIES;
   return {...state,tries,open:true,input:pass?'':input,
     ...(reveal?{shown:true,result:pass?'passed':'shaky'}:{})};
+}
+
+export function allowsFirstStepHint(question?:Pick<Problem,'kind'|'solution'>):boolean {
+  if(question?.kind==='single'&&question.solution.length<=1)return false;
+  return true;
+}
+
+export function revealedTrapReasons(
+  tries:readonly string[],
+  shown:boolean,
+  exercise?:Exercise,
+  traps:readonly Trap[]=[],
+  answer?:string,
+):string[] {
+  if(!shown||!tries.length)return [];
+  const reasons:string[]=[];
+  const seen=new Set<string>();
+  const add=(why?:string)=>{
+    if(why&&!seen.has(why)){seen.add(why);reasons.push(why)}
+  };
+  for(const attempt of tries){
+    const raw=attempt.trim();
+    if(!raw)continue;
+    if(exercise){
+      const res=exerciseResult(exercise,raw);
+      if(res&&!res.pass&&res.why){add(res.why);continue}
+    }
+    const hit=trapHit(raw,traps as Trap[],answer);
+    if(hit&&!hit.convention)add(hit.why[0]);
+  }
+  return reasons;
 }

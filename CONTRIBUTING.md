@@ -83,7 +83,7 @@
   - `numeric`：单个明确数值，判分接受等价的小数、整分数、百分数。
   - `open`：`rubric` 必填，列出评分要点。
 - `verify`：每个数值答案格（`numeric` 题或全数值 `multi` 题）必须有且只有一个验算式。校验器（`src/lib/ptpack.ts` 中的 `verifyNumber`）采用**受限算式解析器**（支持 `+ - * / **`、`comb(n, k)`、`Fraction(a, b)`、`Rational(a, b)` 和特定形式的 `range` 搜索），**绝不执行任意 Python 代码**。
-- `traps`：每条含 `{ value, wrong_idea, why, slot? }`，`wrong_idea` 必须精确匹配本节 `coach.misconceptions` 中的某一条。同一作用空位内不允许重复的 `value`（含数值与 NFKC/空白等价；`slot` 省略时作用于所有空位），不同 `slot` 可共用 `value`。非 `open` 的 `level: 0` 母题至少有 1 条 `traps`。
+- `traps`：每条含 `{ value, wrong_idea, why, slot? }`，`wrong_idea` 必须精确匹配本节 `coach.misconceptions` 中的某一条。同一作用空位内不允许重复的 `value`（含数值与 NFKC/空白等价；`slot` 省略时作用于所有空位），不同 `slot` 可共用 `value`。本节 `coach.misconceptions` 非空（`length > 0`）时，非 `open` 的 `level: 0` 母题至少有 1 条 `traps`；本节 `misconceptions` 为空数组时允许该节题目不带 `traps`。
 - `source_quote`：必须能定位到本节 `lecture` 中的块编号（如 `[sec-1-1-f1]`）或正文原文。
 - `solution`：数组，每步含 `{ step, why }`；`hint` 每题必填。
 

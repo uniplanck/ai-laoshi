@@ -4,6 +4,7 @@ import { openSettings } from '../lib/settings';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDismiss } from '../lib/useDismiss';
 import { useXunye } from '../state/XunyeContext';
+import { DEFAULT_NOTEBOOK_ID } from '../lib/db';
 import { NotebookSwitcher } from './NotebookSwitcher';
 import {
   BrandMark,
@@ -11,15 +12,33 @@ import {
   IconSearch,
 } from './Icons';
 
-export function TopBar({ coach, tabs, onTabMenu, onHelp,landing }: { landing?:boolean; coach?: boolean; onHelp: () => void; tabs: (node: HTMLDivElement | null) => void; onTabMenu: () => void }) {
+export function TopBar({ onHome,coach, tabs, onTabMenu, onHelp,landing }: { onHome:()=>void;landing?:boolean; coach?: boolean; onHelp: () => void; tabs: (node: HTMLDivElement | null) => void; onTabMenu: () => void }) {
   const {
     viewport,
     server,
     refreshServerStatus,
     setPaletteOpen,
     setDrawer,
-    ws, restoreTab, ensureTab, showToast,
+    ws, notebooks, activeNotebook, getNotebookDeleteImpact, restoreTab, ensureTab, showToast,
   } = useXunye();
+  const desktopBook = !landing && viewport.width > 600;
+  const otherDefault = notebooks.length === 2
+    ? notebooks.find(book => (book.isDefault || book.id === DEFAULT_NOTEBOOK_ID) && book.id !== activeNotebook.id)
+    : undefined;
+  const [nonemptyDefault, setNonemptyDefault] = useState<string>();
+  useEffect(() => {
+    setNonemptyDefault(undefined);
+    if (!desktopBook || !otherDefault) return;
+    let live = true;
+    // Consult the local book, not the number of courses in the public catalog.
+    // A failed read must not hide a book that might contain the user's work.
+    getNotebookDeleteImpact(otherDefault.id).then(
+      counts => { if (live && Object.values(counts).some(n => n > 0)) setNonemptyDefault(otherDefault.id); },
+      () => { if (live) setNonemptyDefault(otherDefault.id); },
+    );
+    return () => { live = false; };
+  }, [desktopBook, otherDefault, activeNotebook.id, getNotebookDeleteImpact]);
+  const showSwitcher = notebooks.length > 1 && (!otherDefault || nonemptyDefault === otherDefault.id);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -28,16 +47,17 @@ export function TopBar({ coach, tabs, onTabMenu, onHelp,landing }: { landing?:bo
 
   return (
     <header className="topbar">
-      {landing&&viewport.width<=600?<span className="brand" aria-label="艾老师"><BrandMark size={26} className="brand-mark"/></span>:<button
+      {landing?<span className="brand" aria-label="艾老师"><BrandMark size={26} className="brand-mark"/></span>:<button
         type="button"
         className="brand focus-inset"
-        onClick={() => { setDrawer(null); ensureTab('qa'); }}
-        aria-label="艾老师 · 回到问答" data-tip="回到问答"
+        onClick={onHome}
+        aria-label="艾老师 · 回首页选课" data-tip="回首页选课"
       >
         <BrandMark size={26} className="brand-mark" />
       </button>}
 
-      {!landing && viewport.width > 600 && <NotebookSwitcher />}
+      {desktopBook && (showSwitcher ? <NotebookSwitcher /> :
+        <span className="nb-current-name" style={{maxWidth:'none'}} title={activeNotebook.name}>{activeNotebook.name}</span>)}
 
       {!coach && viewport.width >= 870 && <div className="top-tabs" ref={tabs} />}
       <div className="top-tools">

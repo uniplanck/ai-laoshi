@@ -21,14 +21,15 @@ function excerpt(text:string){
 }
 
 // 自主选择的题眼小检。先答错才记提示位，不把猜测写成错数。
-export function TrapFeedback({hit,last,lead}:{hit?:Trap;last?:TryEvent;lead:string}){
+export function TrapFeedback({hit,last,lead,hideWhy}:{hit?:Trap;last?:TryEvent;lead:string;hideWhy?:boolean}){
+  const visibleHit=hideWhy?undefined:hit;
   const {ws,mutateWs,docs}=useXunye();
   const [preOpen,setPreOpen]=useState(false);
   const ref=useRef<HTMLDivElement>(null);
   const packId=ws.study?.pack?.id;
   const tier=useScoreTier(packId);
   const all=ws.guide?.nodes??[];
-  const prereq=(slugFor(packId)?filterNodesByTier(all,packId,tier):all).find(n=>n.id===hit?.prereqNode && n.id!==ws.guide?.at);
+  const prereq=(slugFor(packId)?filterNodesByTier(all,packId,tier):all).find(n=>n.id===visibleHit?.prereqNode && n.id!==ws.guide?.at);
   const pre=prereq&&!nodeChanged(prereq,docs)?prereq:undefined;
   const history=ws.learn?.log.filter(e=>e.k==='why'&&e.of===last?.id);
   const selected=history?.find(e=>e.k==='why'&&e.as==='cause');
@@ -53,14 +54,14 @@ export function TrapFeedback({hit,last,lead}:{hit?:Trap;last?:TryEvent;lead:stri
     setPreOpen(false);
     requestAnimationFrame(()=>ref.current?.closest('.drill-practice')?.querySelector<HTMLInputElement>('[data-drill-input]')?.focus());
   }
-  return <div className="trap-feedback" ref={ref} data-trap-hit={hit?.kind??'check'}>
+  return <div className="trap-feedback" ref={ref} data-trap-hit={visibleHit?.kind??'check'}>
     <p role="status" className="drill-ladder-status">{lead}</p>
-    {slipped?<p>这次按笔误处理，不计入常犯错因。</p>:hit?<div>
-      {hit.why.length===1?<p><span className="trap-guess">可能的原因</span><MathText text={hit.why[0]}/></p>:<>
+    {slipped?<p>这次按笔误处理，不计入常犯错因。</p>:visibleHit?<div>
+      {visibleHit.why.length===1?<p><span className="trap-guess">可能的原因</span><MathText text={visibleHit.why[0]}/></p>:<>
         <p>两种情况都会得到这个数，哪一种更像你的过程？</p>
-        {hit.why.map((why,i)=><button type="button" className="btn" data-trap-choice={i}
+        {visibleHit.why.map((why,i)=><button type="button" className="btn" data-trap-choice={i}
           key={why} aria-pressed={answer===i} onClick={()=>last&&mutateWs(prev=>
-            explainAttempt(prev,last.id,'cause',Date.now(),hit.kinds?.[i]??hit.kind,i))}><MathText text={why}/></button>)}
+            explainAttempt(prev,last.id,'cause',Date.now(),visibleHit.kinds?.[i]??visibleHit.kind,i))}><MathText text={why}/></button>)}
       </>}
       {last&&<button type="button" className="btn-link" data-slip onClick={()=>mutateWs(prev=>explainAttempt(prev,last.id,'slip'))}>只是算错</button>}
       {pre&&!preOpen&&<button type="button" className="btn-link" data-repair-open onClick={open}>补一下《{pre.title}》再回来</button>}

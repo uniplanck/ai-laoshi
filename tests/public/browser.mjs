@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import assert from 'node:assert/strict'
 const root=path.resolve('dist')
+const probability='[data-pack="prob-ch01-events-probability.ai-laoshi.json"]'
 const reflect=process.argv.includes('--reflect')
 const brand=process.argv.includes('--before')?'before':process.argv.includes('--after')?'after':''
 const eq=process.argv.includes('--equivalence')
@@ -63,6 +64,16 @@ for(const [width,height] of [[1440,960],[390,844]])for(const [label,answer] of e
  p.on('console',e=>{if(e.text().includes(fake))row.errors.push('exposed credential');else if(e.type()==='error')row.errors.push(e.text().replaceAll(origin,'').slice(0,130))})
  const wait=ms=>p.waitForTimeout(ms)
  const loc=s=>p.locator(s).filter({visible:true}).first()
+ // KaTeX exposes two text layers. Compare the original phrase after verifying
+ // that each formula was actually typeset.
+ const readPhrase=selector=>loc(selector).evaluate(node=>{
+   const copy=node.cloneNode(true)
+   for(const math of copy.querySelectorAll('[data-math-source]')){
+     if(math.dataset.mathState!=='rendered'||!math.querySelector('.katex'))throw Error('公式未渲染')
+     math.replaceWith(math.dataset.mathSource)
+   }
+   return copy.textContent.trim()
+ })
  const click=async s=>{await loc(s).click();await wait(180)}
  async function shot(name){
   await p.evaluate(()=>document.fonts.ready);await wait(350)
@@ -94,12 +105,12 @@ for(const [width,height] of [[1440,960],[390,844]])for(const [label,answer] of e
  }
  try{
    await p.goto(origin+base)
-   await loc('[data-pack]').waitFor()
+   await loc(probability).waitFor()
    if(reflect){
      const raw=JSON.parse(fs.readFileSync('packs/prob-ch01-events-probability.ptpack.json'))
      const m=raw.coach['sec-1-1'].misconceptions[0]
      const text='我用 0.84 减了 0.72'
-     await click('[data-pack]')
+     await click(probability)
      await click('[data-coach-step-launch="sec-1-1"]')
      await click('[data-coach-skip-to-drill]')
      const slots=p.locator('[data-slot-form] input:visible')
@@ -114,7 +125,7 @@ for(const [width,height] of [[1440,960],[390,844]])for(const [label,answer] of e
      await shot('own-words')
      await click('[data-reflect-submit]')
      await shot('standard')
-     assert.equal(await loc('[data-mastery-standard]').innerText(),m.mastered_when)
+     assert.equal(await readPhrase('[data-mastery-standard]'),m.mastered_when)
      assert.equal(await loc('[data-result=passed]').count(),0)
      assert.equal(row.calls,0)
      await p.reload()
@@ -137,7 +148,7 @@ for(const [width,height] of [[1440,960],[390,844]])for(const [label,answer] of e
      assert.equal(row.calls,0)
      await click('[data-verify-variant]')
      await shot('variant')
-     assert.ok((await p.locator('body').innerText()).includes(raw.items[1].stem))
+     assert.equal(await readPhrase('[data-drill-stem] .coach-stem-body'),raw.items[1].stem)
      assert.equal(await loc('[data-coach-reflect]').count(),0)
      await slots.nth(0).fill('0.35');await slots.nth(1).fill('0.1')
      await click('[data-drill-judge]')
@@ -160,7 +171,7 @@ for(const [width,height] of [[1440,960],[390,844]])for(const [label,answer] of e
      await shot('model')
      assert.ok(row.calls===1&&row.authOk&&row.scoped)
    }else if(eq){
-   await click('[data-pack]')
+   await click(probability)
    await click('[data-coach-step-launch="sec-1-2"]')
    await click('[data-coach-skip-to-drill]')
    await click('[data-pack-practice] summary')
@@ -186,25 +197,26 @@ for(const [width,height] of [[1440,960],[390,844]])for(const [label,answer] of e
      const field=p.getByLabel(name,{exact:true})
      await field.fill(bad);await p.locator('[data-pack]').waitFor({state:'detached'})
      if(brand&&name==='学校')await shot('empty-results')
-     await field.fill(good);await loc('[data-pack]').waitFor()
+     await field.fill(good);await loc(probability).waitFor()
    }
    const select=p.locator('.catalog-filters select')
    await select.selectOption('open')
    await p.locator('[data-pack]').waitFor({state:'detached'})
    await select.selectOption('calculator_banned')
-   await loc('[data-pack]').waitFor()
+   await loc(probability).waitFor()
    await shot('filters')
    await p.getByText('清空筛选',{exact:true}).click()
    await click('.catalog-filters summary')
-   assert.equal(await p.locator('[data-pack]').count(),1)
+   const catalog=JSON.parse(fs.readFileSync(path.join(root,'packs/index.json')))
+   assert.equal(await p.locator('[data-pack]').count(),catalog.packs.length)
    await click('[data-privacy]')
    await loc('[data-clear-model]').waitFor()
    await click('[data-settings-close]')
-   await click('[data-pack]')
+   await click(probability)
    await wait(500)
    await shot('plan')
    if(brand){
-     if(!mobile){
+     if(!mobile && await loc('.nb-trigger').count()){
        await click('.nb-trigger')
        await shot('notebooks')
        await p.keyboard.press('Escape');await wait(180)
@@ -279,6 +291,9 @@ for(const [width,height] of [[1440,960],[390,844]])for(const [label,answer] of e
    if(!mobile){
      await click('[data-pack-practice] summary')
      await click('[data-pack-question="sec-1-1-c1"]')
+     assert.equal(await loc('[data-practice-kind]').innerText(),'单选')
+     assert.match(await loc('[data-guide-next]').innerText(),/下一步/)
+     await shot('mcq-after-pass')
      await click('[data-choice="B"]')
      await click('[data-drill-judge]')
      await loc('[data-result=passed]').waitFor()

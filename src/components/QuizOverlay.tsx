@@ -227,7 +227,8 @@ export function QuizOverlay() {
     if (selectedTypeList.length === 0) disabledReason = '至少勾选一种题型。';
     else if (scope === 'current' && checkedCount === 0) disabledReason = '请先在资料中勾选一份讲义或笔记。';
     else if (scope !== 'current' && chosen.length === 0) disabledReason = '请至少选一处能找到原句的内容。';
-    const startDisabled = disabledReason.length > 0;
+    const packCount = quiz.questions.length;
+    const startDisabled = quiz.fromPack ? packCount===0 : disabledReason.length > 0;
 
     return (
       <div className="quiz-curtain" role="dialog" aria-modal="true" aria-label="闭卷自测" tabIndex={-1}>
@@ -238,6 +239,9 @@ export function QuizOverlay() {
         <div className="quiz-body quiz-intro">
           <div className="quiz-setup">
             <h1 className="t-title">合上资料，考考自己</h1>
+            {quiz.fromPack ? <p className="t-body">{packCount
+              ? `从本课选了 ${packCount} 道题，交卷后看答案和讲义原文。无需模型 key。`
+              : '这门课暂时没有可用于闭卷自测的题目。'}</p> : <>
             <p className="t-body">
               {scope === 'current' ? `依据 ${checkedCount} 份资料` : `已选 ${chosen.length} 处内容`}，提交后看答案和原句。
             </p>
@@ -389,6 +393,7 @@ export function QuizOverlay() {
                 )}
               </div>
             )}
+            </>}
           </div>
           <div className="quiz-setup-actions">
             <button
@@ -406,10 +411,10 @@ export function QuizOverlay() {
                 })
               }
             >
-              开始 {count} 题
+              {quiz.fromPack && !packCount?'暂不可用':`开始 ${quiz.fromPack?packCount:count} 题`}
             </button>
           </div>
-          {startDisabled && <p className="quiz-setup-summary" role="status">{disabledReason}</p>}
+          {!quiz.fromPack && startDisabled && <p className="quiz-setup-summary" role="status">{disabledReason}</p>}
         </div>
       </div>
     );

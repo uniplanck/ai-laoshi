@@ -1,3 +1,4 @@
+import {plainFormulaSpans} from './lessonText.ts';
 /** All offsets are half-open UTF-16 ranges in the unrendered source. */
 export interface MathSpan {
   start: number;
@@ -185,10 +186,9 @@ const INLINE_MATH_TAIL_PUNCT_RE = /^[。，、；：！？）》】”’]{1,2}/
  */
 export function splitMathTextSegments(text: string): MathTextSegment[] {
   if (!text) return [];
-  if (!text.includes('$') && !text.includes('\\')) {
-    return [{ kind: 'text', text }];
-  }
-  const spans = mathSpans(text);
+  const explicit = mathSpans(text);
+  const fragments=plainFormulaSpans(text).filter(s=>!explicit.some(e=>e.start<s.end&&s.start<e.end));
+  const spans=fragments.length?[...explicit,...fragments].sort((a,b)=>a.start-b.start):explicit;
   if (!spans.length) {
     return [{ kind: 'text', text }];
   }

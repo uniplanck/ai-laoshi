@@ -8,6 +8,7 @@ interface Props {
   onChange: (values: string[]) => void;
   result?: SlotResult;
   disabled?: boolean;
+  hideTrapWhy?: boolean;
 }
 const control: CSSProperties = {
   boxSizing: 'border-box', minWidth: 0, height: 44, fontSize: 16, color: 'var(--ink)',
@@ -44,7 +45,7 @@ function AnswerField({label, value, update, disabled, mark, feedback, text}: {
   return <div style={{minWidth:0,gridColumn:text && /税款|转出借方|结转贷方/.test(label)?'1/-1':undefined}}>
     <label htmlFor={id} style={{display:'block',marginBottom:4}}><MathText text={label}/></label>
     <div style={{display:'flex',gap:6}}>
-      <input ref={input} id={id} style={{...control,flex:'1 1 0',width:0,padding:'0 10px'}} type="text" inputMode={text?'text':'decimal'}
+      <input ref={input} id={id} placeholder={text?'填写答案':'分数、小数或百分数'} style={{...control,flex:'1 1 0',width:0,padding:'0 10px'}} type="text" inputMode={text?'text':'decimal'}
         value={value} disabled={disabled} autoComplete="off" spellCheck={false} aria-invalid={invalid(mark)}
         aria-describedby={feedback ? id+'-hint' : undefined} onChange={e=>update(e.target.value)} />
       {text ? label.includes('科目') && <button type="button" disabled={disabled}
@@ -75,19 +76,23 @@ export function SubmittedSteps({spec,input,result}:{spec:SlotSpec;input?:string;
   </dl>;
 }
 
-export function AnswerSlots({spec, values, onChange, result, disabled}: Props) {
+export function AnswerSlots({spec, values, onChange, result, disabled, hideTrapWhy}: Props) {
   const [draft, setDraft] = useState('');
   const [warning, setWarning] = useState('');
   const id = useId();
   const seq = spec.kind === 'seq';
+  const singleText = !seq && spec.slots.length === 1 && spec.slots[0]?.format === 'text';
   const alternate = result?.otherConv;
   const first = result?.firstBad ?? -1;
   const hint = alternate ? conventionHint(alternate, spec.conv)
     : first >= spec.slots.length ? '多填了内容，请核对格数。'
-    : seq && first >= 0 ? `请从第 ${first + 1} 项再看一遍。${result?.why ?? ''}` : '';
+    : seq && first >= 0 ? `请从第 ${first + 1} 项再看一遍。${hideTrapWhy ? '' : (result?.why ?? '')}` : '';
   function change(next: string[], text?: string) {
-    if (packSlots(next) === undefined || (text && text.length > 120)) {
-      setWarning('请控制在 120 字内，格内不能输入竖线。');
+    const invalidInput = singleText
+      ? (next[0]?.length ?? 0) > 120
+      : packSlots(next) === undefined || (text && text.length > 120);
+    if (invalidInput) {
+      setWarning(singleText ? '请控制在 120 字内。' : '请控制在 120 字内，格内不能输入竖线。');
       return;
     }
     setWarning('');
@@ -115,7 +120,7 @@ export function AnswerSlots({spec, values, onChange, result, disabled}: Props) {
       </div>}
     </div> : spec.slots.map((slot,i) => {
       const mark = result?.marks[i];
-      const reason = first === i && result?.why ? '。' + result.why : '';
+      const reason = !hideTrapWhy && first === i && result?.why ? '。' + result.why : '';
       return <AnswerField key={i} text={slot.format==='text'} label={slot.label} value={values[i] ?? ''} disabled={disabled}
         update={value=>change(spec.slots.map((_,j)=>i === j ? value : values[j] ?? ''))}
         mark={mark} feedback={mark ? status(mark,first >= 0 && first < i) + reason : ''} />;

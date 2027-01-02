@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { IconChevronDown } from './Icons';
 import { useXunye } from '../state/XunyeContext';
 import { activeNode } from '../lib/guide';
 import {slugFor} from '../lib/courseIds';
@@ -46,11 +47,10 @@ export function CoachBar({ coachDesk }: { coachDesk?: CoachDeskController }) {
         data-coach-progress
         disabled={Boolean(qaPending)}
         onClick={openRoute}
-        aria-label={`第 ${stepNo} 步，共 ${total} 步，点此返回今日路线`}
+        aria-label={`第 ${stepNo} 步，共 ${total} 步，切换章节`}
       >
-        <span className="mono">第 {stepNo}/{total} 步</span>
-        <span className="coach-bar-sep" aria-hidden="true">·</span>
         <span className="coach-bar-title">{node.title}</span>
+        <span className="coach-chapter-label">切换章节 <IconChevronDown size={16}/></span>
       </button>
       <div className="coach-bar-actions">
         {coachDesk?.active && coachDesk.band === 'two' && (
@@ -75,18 +75,18 @@ export function CoachBar({ coachDesk }: { coachDesk?: CoachDeskController }) {
               aria-keyshortcuts="Alt+3"
               onClick={() => coachDesk.toggleSide('right')}
             >
-              问 AI
+              问一句
             </button>
           </>
         )}
         <button
           type="button"
           className="btn-link coach-bar-bench"
-          data-coach-switch="bench"
+          data-coach-switch="bench" title="切换到复习工具"
           disabled={Boolean(qaPending)}
           onClick={() => writeView('bench')}
         >
-          工作台
+          切换视图
         </button>
       </div>
     </div>

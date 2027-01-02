@@ -1,4 +1,4 @@
-import {Privacy} from './Privacy';
+import {Privacy,MistakeExport} from './Privacy';
 import {tools, useTools, setTool, type Tool} from '../lib/optionalTools';
 import { account, accountKey } from '../lib/account';
 import {readGrants} from '../lib/sendGrants';
@@ -8,11 +8,11 @@ import { BOOK_NOTE_LIMIT } from '../lib/guide';
 import { SETTINGS_EVENT, readSettings, updateSettings, openSettings, type Settings } from '../lib/settings';
 import { shortcutList } from '../lib/shortcuts';
 
-const groups = ['AI 回答','发送确认','外观与排版','划词与快捷键','自测与备份','学法','可选工具','隐私'];
+const groups = ['AI 回答','发送确认','外观与排版','划词与快捷键','自测与备份','学法','可选工具','隐私','导出我的错题统计'];
 // 输入设备偏好只保留在本机。
 const penKey = accountKey('xunye:ink-pen-only');
 function readPenOnly() {
-  try { return localStorage.getItem(penKey) !== '0'; } catch { return true; }
+  try { return localStorage.getItem(penKey) === '1'; } catch { return false; }
 }
 export function usePenOnly() {
   const [penOnly, setPenOnly] = useState(readPenOnly);
@@ -25,7 +25,10 @@ export function usePenOnly() {
       window.removeEventListener('storage', sync);
     };
   }, []);
-  function change(next: boolean) {
+  function change(next: boolean,automatic=false) {
+    if(automatic){
+      try{if(localStorage.getItem(penKey)==='0')return}catch{return}
+    }
     try { localStorage.setItem(penKey, next ? '1' : '0'); } catch { /* 仍允许本次切换 */ }
     window.dispatchEvent(new CustomEvent(penKey, { detail: next }));
   }
@@ -136,6 +139,7 @@ export function SettingsDialog() {
       {phone && <button className="btn btn-ghost" onClick={()=>close()}>‹ 返回</button>}
       <h2>{groups[index]}</h2>
       {index===7&&<Privacy/>}
+      {index===8&&<MistakeExport/>}
       {index===6&&<>
         <p className="t-meta">导师带练默认开启。其他工具按需启用，选择仅保存在本机。</p>
         {(Object.keys(tools) as Tool[]).map(k=><div className="setting-key" key={k}>
