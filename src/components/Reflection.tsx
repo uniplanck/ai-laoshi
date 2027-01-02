@@ -11,9 +11,10 @@ type Props={
   mistake:Mistake
   next?:()=>void
   disabled:boolean
+  canRetry?:boolean
 }
 
-export function Reflection({event,mistake,next,disabled}:Props){
+export function Reflection({event,mistake,next,disabled,canRetry}:Props){
   const {mutateWs,server}=useXunye()
   const [draft,setDraft]=useState('')
   const [busy,wait]=useState(false)
@@ -60,9 +61,11 @@ export function Reflection({event,mistake,next,disabled}:Props){
 
   return <section className="reflection" data-coach-reflect ref={panel} aria-live="polite">
     {event.reflection?<div data-reflected>
+      <p className="t-meta" data-reflect-saved>已记下你的想法（保存在本机）：{event.reflection}</p>
       <h3>什么时候算真懂</h3>
       <p data-mastery-standard><MathText text={mistake.mastered_when}/></p>
-      {next&&<button type="button" className="btn btn-primary" data-verify-variant disabled={disabled} onClick={next}>换一道验证</button>}
+      {canRetry&&<p className="t-meta">可以改完上面的答案再点“对答案”，或先换一道验证。</p>}
+      {next&&<button type="button" className={canRetry?'btn':'btn btn-primary'} data-verify-variant disabled={disabled} onClick={next}>换一道验证</button>}
       {server.connected&&mistake.wrong_idea&&<div className="drill-help">
         {prompt?<p data-followup><MathText text={prompt}/></p>:busy?
           <button className="btn-link" onClick={()=>{task.current?.abort();wait(false)}}>停止追问</button>:

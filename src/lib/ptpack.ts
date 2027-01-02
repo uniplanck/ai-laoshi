@@ -240,6 +240,15 @@ function board(lead:string,steps:string[],answer:string){
 export function solution(q:Problem){
   return board('',q.solution.map(s=>cleanLessonText(s.step+'　'+s.why)),q.answers.join('，')||q.rubric.join('；'))
 }
+export function singleTrapValue(q:Problem,value:string){
+  if(q.kind!=='single'||!q.options?.length)return value
+  const trimmed=value.normalize('NFKC').trim()
+  const idx=q.options.findIndex(o=>o.normalize('NFKC').trim()===trimmed)
+  if(idx>=0)return String.fromCharCode(65+idx)
+  if(/^[A-H]$/i.test(trimmed))return trimmed.toUpperCase()
+  return value
+}
+
 export function drillFor(p:PTPack,q:Problem):Drill{
   const ex=p.lecture.sections.find(s=>s.id===q.section)!.blocks.find(b=>b.type==='example')!;
   const example=board('例题：'+ex.problem,ex.steps.map((s:any)=>[s.action,s.math_latex?'$'+s.math_latex+'$':'',s.reason].filter(Boolean).join('　')),String(ex.result));

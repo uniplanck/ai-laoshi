@@ -119,8 +119,11 @@ for(const [width,height] of [[1440,900],[390,844]]){
     await state('steps')
     await click('[data-coach-next-page]')
     const pitfalls=await state('pitfalls')
-    assert.match(pitfalls.text,/常见错法/)
-    assert.equal(await p.locator('[data-common-errors] div').count(),2)
+    assert.match(pitfalls.text,/做题前先问自己/)
+    const expectedErrors=raw.coach['sec-1-1'].misconceptions.length
+    assert.ok(expectedErrors>=2)
+    assert.equal(await p.locator('[data-common-errors] div').count(),expectedErrors)
+    assert.equal(await p.locator('[data-common-errors] div p').count(),expectedErrors)
     await click('[data-coach-next-page]')
     await state('card')
     assert.doesNotMatch(await loc('[data-lesson-card]').innerText(),/第\s*[(（]?\d+[)）]?\s*空/)

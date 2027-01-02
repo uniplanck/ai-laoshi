@@ -1,6 +1,7 @@
 // Block ids are for matching the source, not part of the sentence a learner reads.
 export function cleanLessonText(text:string){
   return text.replace(/[（(]\s*(?:依据|参见|见|引自)?\s*讲义\s*sec-\d+-\d+-[\w-]+[^()（）\n]*[）)]/gi,'')
+    .replace(/[，,、；;]\s*(?:依据|参见|见|引自)?\s*讲义\s*sec-\d+-\d+-[\w-]+[^()（）\n]*(?=[）)])/gi,'')
     .replace(/\[\s*sec-\d+-\d+-[\w-]+\s*\]\s*/gi,'')
     .replace(/\bsec-\d+-\d+-[a-z][a-z0-9-]*\b/gi,'')
 }

@@ -127,7 +127,7 @@ export async function runLesson(s:StudyServices,permit:RoutePermit,guide:Guide,o
       id:uid('qa'),question,createdAt:Date.now(),mode:'live_ai',hits,answer:cleanAnswer,verification,model,requestId,
       scope:frozen.scope,scopeSummary:frozen.summary,strictness:'strict',aborted,
       ...(hasBoard(cleanAnswer)?{board:1}:{}),
-      ...(drill?{drill:{drill,tries:[]}}:{}),
+      ...(drill?{drill:{drill,...(guide.plan?.goal==='drill'?{open:true as const}:{}),tries:[]}}:{}),
       guide:{guideId:guide.id,nodeId:node.id,role:'teach',...(fromPack?{fromPack:true}:{}),...(custom?{custom:true}:{})},
       ...(check?{check:{question:check,tries:[],hint:parsed.check?.hint},revealed:!(options.testFirst||(inlineQuiz&&node.mark==='known'))}:{}),
     };

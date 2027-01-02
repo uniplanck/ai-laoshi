@@ -21,9 +21,9 @@
       "sections": 6,
       "drills": 6,
       "lessons": 6,
-      "chars": 7733,
-      "bytes": 149348,
-      "sha256": "e2e4d660225fe3ac870a51a5b36133fb992e02c51a623ae4849d837e48f5b359"
+      "chars": 7779,
+      "bytes": 154257,
+      "sha256": "032a095d6ad3de2290e82fba6f97bf90593ac88b3a77acdbadca7c094fc9729a"
     },
     {
       "id": "calc-limits",
@@ -44,9 +44,9 @@
       "sections": 5,
       "drills": 5,
       "lessons": 5,
-      "chars": 5910,
-      "bytes": 110358,
-      "sha256": "10f79d9d7de200921f0d59a2e380e6b16d2a9f4d8e988c293a49b474b1520630"
+      "chars": 6317,
+      "bytes": 118402,
+      "sha256": "4eb0567ea5d8a396dbef50a08d773c4da1ee5e97f5f7cbf1512924869a53c4da"
     },
     {
       "id": "disc-logic",
@@ -67,9 +67,9 @@
       "sections": 5,
       "drills": 5,
       "lessons": 5,
-      "chars": 6637,
-      "bytes": 123430,
-      "sha256": "2ec3d90173c4d4f695f18b6a384d5061884b90f23d82cc79ff2e45b7305fff96"
+      "chars": 6688,
+      "bytes": 129005,
+      "sha256": "583ce60e168116592b6f41a520fb5463a0e67f85315266f6fed2083f72a7a738"
     },
     {
       "id": "ds-trees",
@@ -90,9 +90,9 @@
       "sections": 6,
       "drills": 6,
       "lessons": 6,
-      "chars": 8743,
-      "bytes": 154248,
-      "sha256": "199570ec1dff2fcbde2b1273a8c3e6144213c3d15406a2bb3959f6c42b0b5d7b"
+      "chars": 8825,
+      "bytes": 159029,
+      "sha256": "c2f20dfeccc9e53be76055b651a31da72055d86214534988da0bfacf1167d613"
     },
     {
       "id": "fin-tvm",
@@ -113,9 +113,9 @@
       "sections": 5,
       "drills": 5,
       "lessons": 5,
-      "chars": 7134,
-      "bytes": 127313,
-      "sha256": "cc14703cf2246fd7a6d4da3f3f5ec712166be2973c98006be426775e320bf3e1"
+      "chars": 7154,
+      "bytes": 131070,
+      "sha256": "e18213e4f613983a1cf42d8203c7c7319bfbcb2721309b1be03f1865c6c43a62"
     },
     {
       "id": "linalg-matrix",
@@ -136,9 +136,9 @@
       "sections": 6,
       "drills": 6,
       "lessons": 6,
-      "chars": 7515,
-      "bytes": 140303,
-      "sha256": "f5c174b3c56fffad73407c0bf86b5e9ed06d365e7a662909d7534519951280cd"
+      "chars": 7538,
+      "bytes": 146169,
+      "sha256": "a4f8df071ff9a7d7dcc55bb68bddf7de7cd6e68afdb4fba9b37ea93e14113a95"
     },
     {
       "id": "micro-supply",
@@ -159,9 +159,9 @@
       "sections": 6,
       "drills": 6,
       "lessons": 6,
-      "chars": 7937,
-      "bytes": 145301,
-      "sha256": "ceab1d20caa38b6fc6a0de9a617440513624b5ff7f189cbb94e1fc5a310ca6e6"
+      "chars": 8307,
+      "bytes": 153186,
+      "sha256": "9f3cbeb468535ea4c0b7fa00d78ea3d0efcef303fd503f93d1e1a389f36dda88"
     },
     {
       "id": "ml-linreg",
@@ -182,9 +182,9 @@
       "sections": 6,
       "drills": 6,
       "lessons": 6,
-      "chars": 7860,
-      "bytes": 152090,
-      "sha256": "2c57ee316d568a3d27aa5d7945b7fda5c1b7f86fca489d02b2029f1b254aa8dc"
+      "chars": 7870,
+      "bytes": 155226,
+      "sha256": "f40cd17adc689799ba34514a14dca315328381a8b614de66ad4b1a5aca777e09"
     },
     {
       "id": "net-transport",
@@ -205,9 +205,9 @@
       "sections": 5,
       "drills": 5,
       "lessons": 5,
-      "chars": 8412,
-      "bytes": 127697,
-      "sha256": "5972124621707f72239791b40b6c67fea7331d44505757fb3c8afa6b7a2b99ad"
+      "chars": 8932,
+      "bytes": 132596,
+      "sha256": "27ce796cc3a86224bdf110736b1d971ea551d9ce94005e7511b9386e2016f32c"
     },
     {
       "id": "os-process",
@@ -228,9 +228,9 @@
       "sections": 5,
       "drills": 5,
       "lessons": 5,
-      "chars": 6802,
-      "bytes": 124014,
-      "sha256": "f91302ec453484e8d143a0fcc2fa91e84a74faac6570bedad237fbd0756afcf3"
+      "chars": 6879,
+      "bytes": 128461,
+      "sha256": "e6bf6412574fed348413e4e2b193361fd10afd04bb4c844313978fc5d70acf80"
     },
     {
       "id": "phys-kinematics",
@@ -251,9 +251,9 @@
       "sections": 5,
       "drills": 5,
       "lessons": 5,
-      "chars": 6166,
-      "bytes": 124595,
-      "sha256": "3eb25f19253b64a522fc4999f8864aeb245151a38e23bc65d521c26acf1d2c5f"
+      "chars": 6290,
+      "bytes": 128029,
+      "sha256": "4c7b0cad6fb5e83728ed3aeee79028fbc0cf2ca3b9c67de5a86bb77bdafd536c"
     },
     {
       "id": "prob-ch01-events-probability",
@@ -274,9 +274,9 @@
       "sections": 5,
       "drills": 5,
       "lessons": 5,
-      "chars": 4113,
-      "bytes": 110694,
-      "sha256": "de1c22cf67aec406d02409f1238c484c6392d0b68df6f5163513e48e9e807492"
+      "chars": 4219,
+      "bytes": 121270,
+      "sha256": "6c79b1efbffc4df38248d39c249c59105a5c1763962f129a2cb14258fc229716"
     },
     {
       "id": "prob-rv",
@@ -297,9 +297,9 @@
       "sections": 6,
       "drills": 6,
       "lessons": 6,
-      "chars": 6731,
-      "bytes": 135999,
-      "sha256": "d894b08b3212b2e94c902a439a5252e7d5b0a80071213d9efe21ec5d7de0ce93"
+      "chars": 6832,
+      "bytes": 141189,
+      "sha256": "f24a2cd564e7e259069aeca248a940a9b45367df72d1004f3d066a2c157bb120"
     }
   ]
 }

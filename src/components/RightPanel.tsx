@@ -160,7 +160,7 @@ function ReviewRecheckItem({ task, now }: { task: ReviewRecheckTask; now: number
               data-recheck-option={optionIndex}
               onClick={() => submit(optionIndex)}
             >
-              {option}
+              <MathText text={option}/>
             </button>
           ))}
         </div>

@@ -1,5 +1,7 @@
 import {gradeNumber,gradeVariantNumber,numberValue} from './numeric.ts';
 import type {Slot,SlotSpec} from './answerSlots.ts';
+import {mathSpans} from './mathText.ts';
+import {plainFormulaSpans} from './lessonText.ts';
 
 export type PracticePriorTurn={question:string;answer?:string};
 export type AnswerLeakGuard={
@@ -96,6 +98,36 @@ function sensitive(raw:string,at:number,text:string,shared:boolean) {
       !/^[\s，。；,！?？$]*$/.test(after))return false;
   return !shared||conclusion||says;
 }
+function expandTextTargets(rawNames:string[],stemText:string){
+  const out=new Set(rawNames);
+  const add=(part:string)=>{
+    const s=part.trim();
+    if(s.length<2||stemText.includes(s))return;
+    out.add(s);
+  };
+  for(const name of rawNames){
+    if(name.length<2)continue;
+    // 提取选项中的等价别名（如“Ā ∪ B̄（即 overline(AB)）”“左乘，即 PA”）与显式公式片段，避免首步提示只写等价形式时漏打码。
+    const paren=name.match(/^(.+?)\s*[（(]\s*(?:即|也就是|亦即)\s*([^）)]+?)\s*[）)]\s*$/);
+    if(paren){add(paren[1]);add(paren[2]);}
+    const clause=name.match(/[，,]\s*即\s*([^\s，。；,]+)$/);
+    if(clause)add(clause[1]);
+    for(const sp of mathSpans(name)){
+      add(name.slice(sp.start,sp.end));
+      const ov=sp.tex.trim().match(/^\\overline\{([^{}]+)\}$/);
+      if(ov){
+        const inner=ov[1].replace(/\\cup\s*/g,'∪').replace(/\\cap\s*/g,'∩').trim();
+        if(/^[A-Za-z∪∩\s]+$/.test(inner))add(`overline(${inner})`);
+      }
+    }
+    for(const sp of plainFormulaSpans(name)){
+      add(name.slice(sp.start,sp.end));
+      if(sp.tex.startsWith('\\overline{'))add(`$${sp.tex}$`);
+    }
+  }
+  return [...out].sort((a,b)=>b.length-a.length);
+}
+
 export function maskSpoilerAnswer(
   answerText:string,
   targetAnswer:string|undefined,
@@ -119,14 +151,22 @@ export function maskSpoilerAnswer(
   const unsolvedTextNames=spec?.slots.filter((s,i)=>s.format==='text'&&!solvedSet.has(i))
     .flatMap(s=>[s.key,...(s.aliases??[])])??[];
   const unsolvedTextSet=new Set(unsolvedTextNames);
-  const names=unsolvedTextNames.filter(n=>unsolvedTextSet.has(n)||!solvedTextNames.has(n))
-    .sort((a,b)=>b.length-a.length);
+  const names=expandTextTargets(
+    unsolvedTextNames.filter(n=>unsolvedTextSet.has(n)||!solvedTextNames.has(n)),
+    stemText,
+  );
   for(const name of names){
     const pattern=[...name].map(c=>/[（(]/.test(c)?'[（(]':/[）)]/.test(c)?'[）)]':c.replace(/[.*+?^$\x7b\x7d()|[\]\\]/g,'\\$&')).join('\\s*');
+    // 单字母选项只在明确“选 A / 答案为 B”等选项结论语境中遮蔽，避免破坏英文词、变量或 LaTeX 命令。
+    // 短纯英文公式别名（如 PA）须加词边界，避免误伤英文单词或 LaTeX 命令。
     // 遮住独立方向和“填借”等结论，保留“借款”“贷款”等业务描述。
-    const token=name==='借'||name==='贷'
-      ? '(?:(?<![\\p{L}\\p{N}])|(?<=[填写选为是记作]))'+pattern+'(?![\\p{L}\\p{N}])'
-      : pattern;
+    const token=/^[A-Ha-h]$/.test(name)
+      ? '(?<=(?:选|选择|应选|故选|答案(?:为|是)?|填|选项)\\s*[「“"\'（(]?)\\b'+pattern+'\\b(?![_\\^])'
+      : /^[A-Za-z]{2,4}$/.test(name)
+        ? '(?<![\\\\A-Za-z0-9_])'+pattern+'(?![A-Za-z0-9_])'
+        : name==='借'||name==='贷'
+          ? '(?:(?<![\\p{L}\\p{N}])|(?<=[填写选为是记作]))'+pattern+'(?![\\p{L}\\p{N}])'
+          : pattern;
     text=text.replace(new RegExp(token,'gu'),()=>{maskedCount++;return TEXT_SPOILER_BLANK});
   }
   if(spec?.kind==='seq')for(const list of [spec.slots.map(s=>s.key),...(spec.alt??[]).map(a=>a.keys)]) {

@@ -1,6 +1,6 @@
 import {isSafeReflection} from './reflect.ts'
 import type {Learn} from './learn.ts'
-import type {PTPack,Problem} from './ptpack.ts'
+import {singleTrapValue,type PTPack,type Problem} from './ptpack.ts'
 import {matchesCloze} from './cloze.ts'
 import {gradeVariantNumber} from './numeric.ts'
 
@@ -11,10 +11,17 @@ function publicId(id:string){
 }
 function trapIndex(q:Problem,raw?:string){
   if(!raw)return -1
-  const answers=raw.split('|')
+  const answers=q.kind==='multi'?raw.split('|'):[raw]
   return q.traps.findIndex(t=>answers.some((given,i)=>{
     if(t.slot!==undefined && t.slot!==i+1)return false
     if(q.kind==='cloze')return matchesCloze(given,[t.value])
+    if(q.kind==='single'){
+      const target=singleTrapValue(q,t.value)
+      const answer=singleTrapValue(q,q.answers[0])
+      const norm=singleTrapValue(q,given)
+      if(norm===answer)return false
+      return norm===target
+    }
     if(gradeVariantNumber(given,q.answers[i])===true)return false
     return gradeVariantNumber(given,t.value)??given===t.value
   }))
