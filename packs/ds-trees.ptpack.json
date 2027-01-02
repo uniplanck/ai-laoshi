@@ -1563,8 +1563,7 @@
    "options": null,
    "params": {},
    "answers": [
-    "n+1",
-    "n + 1"
+    "n+1"
    ],
    "solution": [
     {
@@ -1597,7 +1596,6 @@
    },
    "answers": [
     "GDBEFCA",
-    "G D B E F C A",
     "G,D,B,E,F,C,A"
    ],
    "solution": [
@@ -1644,7 +1642,6 @@
    },
    "answers": [
     "DHEBFGCA",
-    "D H E B F G C A",
     "D,H,E,B,F,G,C,A"
    ],
    "solution": [
@@ -1686,7 +1683,6 @@
    },
    "answers": [
     "ACFBEDHG",
-    "A C F B E D H G",
     "A,C,F,B,E,D,H,G"
    ],
    "solution": [

@@ -1673,7 +1673,6 @@
    "params": {},
    "answers": [
     "rwnd",
-    "RWND",
     "接收窗口",
     "接收窗口rwnd"
    ],

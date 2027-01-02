@@ -22,8 +22,8 @@
       "drills": 6,
       "lessons": 6,
       "chars": 7779,
-      "bytes": 154257,
-      "sha256": "032a095d6ad3de2290e82fba6f97bf90593ac88b3a77acdbadca7c094fc9729a"
+      "bytes": 154049,
+      "sha256": "953a8f3010bef93d4071b0c6ef83d17637deaa2279261a523161d274a6420875"
     },
     {
       "id": "calc-limits",
@@ -45,8 +45,8 @@
       "drills": 5,
       "lessons": 5,
       "chars": 6317,
-      "bytes": 118402,
-      "sha256": "4eb0567ea5d8a396dbef50a08d773c4da1ee5e97f5f7cbf1512924869a53c4da"
+      "bytes": 118376,
+      "sha256": "d68f6e898ecdfe0f639a4874c92ee9fdf6464151e27e0b256dd772a25cbc52ee"
     },
     {
       "id": "disc-logic",
@@ -68,8 +68,8 @@
       "drills": 5,
       "lessons": 5,
       "chars": 6688,
-      "bytes": 129005,
-      "sha256": "583ce60e168116592b6f41a520fb5463a0e67f85315266f6fed2083f72a7a738"
+      "bytes": 128821,
+      "sha256": "d05ab2db28a3b04818415b69dc1280ca8f7332bbe8312d177c802f43c34f6d73"
     },
     {
       "id": "ds-trees",
@@ -91,8 +91,8 @@
       "drills": 6,
       "lessons": 6,
       "chars": 8825,
-      "bytes": 159029,
-      "sha256": "c2f20dfeccc9e53be76055b651a31da72055d86214534988da0bfacf1167d613"
+      "bytes": 158945,
+      "sha256": "60a978cbc7b04d3599d7f5e9b97b28ab3f2baf94c00bb403f15645752f19da45"
     },
     {
       "id": "fin-tvm",
@@ -137,8 +137,8 @@
       "drills": 6,
       "lessons": 6,
       "chars": 7538,
-      "bytes": 146169,
-      "sha256": "a4f8df071ff9a7d7dcc55bb68bddf7de7cd6e68afdb4fba9b37ea93e14113a95"
+      "bytes": 146153,
+      "sha256": "875dbf366cd8a8f91748d121d15ac369c3e8663cf4dde403ef5a28eba902ac04"
     },
     {
       "id": "micro-supply",
@@ -183,8 +183,8 @@
       "drills": 6,
       "lessons": 6,
       "chars": 7870,
-      "bytes": 155226,
-      "sha256": "f40cd17adc689799ba34514a14dca315328381a8b614de66ad4b1a5aca777e09"
+      "bytes": 155210,
+      "sha256": "ec9886c2aa3198104fd4791171d2680b2bf531eaabfd37af3a3205341e1a0b63"
     },
     {
       "id": "net-transport",
@@ -206,8 +206,8 @@
       "drills": 5,
       "lessons": 5,
       "chars": 8932,
-      "bytes": 132596,
-      "sha256": "27ce796cc3a86224bdf110736b1d971ea551d9ce94005e7511b9386e2016f32c"
+      "bytes": 132582,
+      "sha256": "af5928e46db9933a73851ead424313fdc2838f195f790e063b3bfec9ebfed866"
     },
     {
       "id": "os-process",
@@ -229,8 +229,8 @@
       "drills": 5,
       "lessons": 5,
       "chars": 6879,
-      "bytes": 128461,
-      "sha256": "e6bf6412574fed348413e4e2b193361fd10afd04bb4c844313978fc5d70acf80"
+      "bytes": 128349,
+      "sha256": "c3e39d27a54ce16fca19ae13a8ab376f7838773dc31c1f82481102339ee48a6f"
     },
     {
       "id": "phys-kinematics",

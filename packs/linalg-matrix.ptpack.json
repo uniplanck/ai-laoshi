@@ -2009,8 +2009,7 @@
    "options": null,
    "params": {},
    "answers": [
-    "n-1",
-    "n - 1"
+    "n-1"
    ],
    "solution": [
     {

@@ -1453,9 +1453,7 @@
    "params": {},
    "answers": [
     "p ∧ ¬q",
-    "p∧¬q",
     "¬q ∧ p",
-    "¬q∧p",
     "p & ~q",
     "p ∧ ~q",
     "p & ¬q",
@@ -1713,7 +1711,6 @@
    "params": {},
    "answers": [
     "¬p ∨ q ∨ ¬r",
-    "¬p∨q∨¬r",
     "~p | q | ~r",
     "¬p ∨ ¬r ∨ q",
     "q ∨ ¬p ∨ ¬r",
@@ -2021,8 +2018,7 @@
    "params": {},
    "answers": [
     "A",
-    "前件 A",
-    "前件A"
+    "前件 A"
    ],
    "solution": [
     {
@@ -2259,8 +2255,6 @@
    "params": {},
    "answers": [
     "∃x (P(x) ∧ ¬Q(x))",
-    "∃x(P(x)∧¬Q(x))",
-    "∃x(P(x) ∧ ¬Q(x))",
     "∃x (P(x) ∧ ~Q(x))",
     "∃x (¬Q(x) ∧ P(x))",
     "∃x (P(x) & ~Q(x))",
